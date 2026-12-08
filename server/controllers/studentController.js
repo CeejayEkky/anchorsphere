@@ -66,7 +66,7 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
   const studentId = req.user._id;
   const project = await projectService.getProjectById(projectId);
 
-  if (!project || project.student._id.toString() !== studentId.toString()) {
+  if (!project || project.student._id.toString() !== studentId.toString() || project.status === "rejected") {
     return next(
       new ErrorHandler("Not authorized to upload files to this project.", 403),
     );

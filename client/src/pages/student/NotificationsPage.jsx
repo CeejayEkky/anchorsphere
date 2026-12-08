@@ -83,16 +83,19 @@ const NotificationsPage = () => {
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     const now = new Date();
-    const diffTime = Math.abs(now - date);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 1) {
-      return "yesterday";
-    } else if (diffDays <= 7) {
-      return `${diffDays} days ago`;
-    } else {
-      return date.toLocaleDateString();
-    }
+    const diffMs = now - date;
+    const diffMinutes = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMinutes < 1) return "Just Now";
+    if (diffMinutes < 60) return `${diffMinutes} min ago`;
+    if (diffHours < 24) return `${diffHours} hrs ago`;
+    if (diffDays === 1) return "Yesterday";
+    if (diffDays <= 7) return `${diffDays} days ago`;
+
+    return date.toLocaleDateString();
   };
 
   const stats = [
@@ -194,11 +197,12 @@ const NotificationsPage = () => {
               return (
                 <div
                   key={notification._id}
-                  className={`border border-slate-200 rounded-lg p-4 transition-all duration-200 ${getPriorityColor(notification.priority)} ${
+                  className={`border border-slate-200 rounded-lg p-4 transition-all duration-200 
+                    ${getPriorityColor(notification.priority)} ${
                     !notification.isRead
-                      ? "bg-blue-50"
-                      : "bg-white hover:bg-slate-50"
-                  }`}
+                      ? "bg-blue-50 border-blue-200"
+                      : "bg-white border-slate-200 hover:bg-slate-50"
+                  } `}
                 >
                   <div className="flex items-center space-x-4">
                     <div className="shrink-0 mt-1">

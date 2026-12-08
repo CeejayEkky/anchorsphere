@@ -64,14 +64,13 @@ const SupervisorPage = () => {
       requestMessage?.trim() ||
       `${authUser.name || "Student"} has request ${selectedSupervisor.name} 
       to be their supervisor.`;
-    dispatch(requestSupervisor({ teacherId: selectedSupervisor._id, message })).then(
-      res=>{
-        if(res.type === "student/requestSupervisor/fulfilled"){
-          setShowReqModal(false)
-        }
+    dispatch(
+      requestSupervisor({ teacherId: selectedSupervisor._id, message }),
+    ).then((res) => {
+      if (res.type === "student/requestSupervisor/fulfilled") {
+        setShowReqModal(false);
       }
-    )
-    
+    });
   };
 
   return (
@@ -164,7 +163,9 @@ const SupervisorPage = () => {
                               ? "bg-yellow-100 text-yellow-800"
                               : project?.status === "rejected"
                                 ? "bg-red-100 text-red-800"
-                                : "bg-gray-100 text-gray-800"
+                                : project?.status === "completed"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : "bg-gray-100 text-gray-800"
                         }`}
                       >
                         {project?.status || "Invalid status"}
@@ -247,7 +248,9 @@ const SupervisorPage = () => {
                         </span>
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-medium text-slate-800">{sup.name}</h4>
+                        <h4 className="font-medium text-slate-800">
+                          {sup.name}
+                        </h4>
                         <p className="text-sm text-slate-600">
                           {sup.department}
                         </p>
@@ -327,13 +330,20 @@ const SupervisorPage = () => {
 
                   <div className="flex justify-end space-x-3 pt-4 border-t border-slate-300">
                     <button
-                    onClick={() => {
-                      setShowReqModal(false)
-                      setSelectedSupervisor(null)
-                      setRequestMessage("")
-                    }} 
-                    className="btn-outline">Cancel</button>
-                    <button className="btn-primary" onClick={submitRequest} disabled={!requestMessage.trim()}>
+                      onClick={() => {
+                        setShowReqModal(false);
+                        setSelectedSupervisor(null);
+                        setRequestMessage("");
+                      }}
+                      className="btn-outline"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className="btn-primary"
+                      onClick={submitRequest}
+                      disabled={!requestMessage.trim()}
+                    >
                       Send Request
                     </button>
                   </div>

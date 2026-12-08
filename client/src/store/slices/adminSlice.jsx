@@ -147,11 +147,44 @@ export const approveProject = createAsyncThunk(
   "approveProject",
   async (id, thunkAPI) => {
     try {
-      const res = await axiosInstance.put(`/admin/project/${id}`, {stats: 'approved'});
+      const res = await axiosInstance.put(`/admin/project/${id}`, {
+        stats: "approved",
+      });
       toast.success(res.data.message || "Project approved successfully");
-      return res.data.data;
+      return id;
     } catch (error) {
       toast.error(error.response.data.message || "Failed to approve project");
+      return thunkAPI.rejectWithValue(error.response.data.message);
+    }
+  },
+);
+
+export const rejectProject = createAsyncThunk(
+  "rejectProject",
+  async (id, thunkAPI) => {
+    try {
+      const res = await axiosInstance.put(`/admin/project/${id}`, {
+        stats: "rejected",
+      });
+      toast.success(res.data.message || "Project rejected appropriately");
+      return id;
+    } catch (error) {
+      toast.error(error.response.data.message || "Failed to reject project");
+      return thunkAPI.rejectWithValue(error.response.data.message);
+    }
+  },
+);
+
+export const getProject = createAsyncThunk(
+  "getProject",
+  async (id, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(`/admin/project/${id}`, {
+        stats: "approved",
+      });
+      return res.data?.data?.project || res.data?.data || res.data;
+    } catch (error) {
+      toast.error(error.response.data.message || "Failed to fetch project");
       return thunkAPI.rejectWithValue(error.response.data.message);
     }
   },
@@ -209,6 +242,20 @@ const adminSlice = createSlice({
       })
       .addCase(getDashboardStats.fulfilled, (state, action) => {
         state.stats = action.payload;
+      })
+      .addCase(approveProject.fulfilled, (state, action) => {
+        const projectId = action.payload;
+
+        state.projects = state.projects.map((p) =>
+          p._id === projectId ? { ...p, status: "approved" } : p,
+        );
+      })
+      .addCase(rejectProject.fulfilled, (state, action) => {
+        const projectId = action.payload;
+
+        state.projects = state.projects.map((p) =>
+          p._id === projectId ? { ...p, status: "rejected" } : p,
+        );
       });
   },
 });

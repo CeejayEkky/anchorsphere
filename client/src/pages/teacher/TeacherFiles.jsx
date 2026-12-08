@@ -9,7 +9,10 @@ import {
   LayoutGrid,
   List,
 } from "lucide-react";
-import { downloadSupervisorFile, getFiles } from "../../store/slices/teacherSlice";
+import {
+  downloadSupervisorFile,
+  getFiles,
+} from "../../store/slices/teacherSlice";
 
 const TeacherFiles = () => {
   const [viewMode, setViewMode] = useState("grid");
@@ -191,9 +194,7 @@ const TeacherFiles = () => {
                 className="input w-96"
                 placeholder="Search files.."
                 value={searchTerm}
-                onChange={(e) => {
-                  e.target.value;
-                }}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 

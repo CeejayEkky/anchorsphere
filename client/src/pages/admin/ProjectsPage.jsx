@@ -1,17 +1,16 @@
 import { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-// import {
-//   getAllProjects,
-//   approveProject,
-//   rejectProject,
-// } from "../../store/slices/adminSlice";
-// import {
-//   downloadProjectFile,
-//   getProject,
-//   updateProject,
-// } from "../../store/slices/projectSlice";
+import {
+  downloadProjectFile,
+  // updateProject,
+} from "../../store/slices/projectSlice";
 import { toast } from "react-toastify";
 import { AlertTriangle, CheckCircle2, FileDown, Folder, X } from "lucide-react";
+import {
+  approveProject,
+  getProject,
+  rejectProject,
+} from "../../store/slices/adminSlice";
 
 const ProjectsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -81,19 +80,19 @@ const ProjectsPage = () => {
   );
 
   const handleDownloadFile = async (file) => {
-    //   const res = await dispatch(
-    //     downloadFile({ projectId: file.projectId, fileId: file.fileId }),
-    //   ).then((res) => {
-    //     const { blob } = res.payload;
-    //     const url = window.URL.createObjectURL(new Blob([blob]));
-    //     const link = document.createElement("a");
-    //     link.href = url;
-    //     link.setAttribute("download", file.name || "download");
-    //     document.body.appendChild(link);
-    //     link.click();
-    //     link.parentNode.removeChild(link);
-    //     window.URL.revokeObjectURL(url);
-    //   });
+    const res = await dispatch(
+      downloadProjectFile({ projectId: file.projectId, fileId: file.fileId }),
+    ).then((res) => {
+      const { blob } = res.payload;
+      const url = window.URL.createObjectURL(new Blob([blob]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", file.originalName || "download");
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    });
   };
 
   const getStatusColor = (status) => {
@@ -114,9 +113,9 @@ const ProjectsPage = () => {
 
   const handleStatusChange = async (projectId, newStatus) => {
     if (newStatus === "approved") {
-      await dispatch(approveProject(projectId));
+      dispatch(approveProject(projectId));
     } else if (newStatus === "rejected") {
-      await dispatch(rejectProject(projectId));
+      dispatch(rejectProject(projectId));
     }
   };
 
@@ -342,11 +341,11 @@ const ProjectsPage = () => {
                       <div className="flex space-x-2">
                         <button
                           onClick={async () => {
-                            // const res = await dispatch(getProject(project._id))
-                            // if (!getProject.fulfilled.match(res)) return;
-                            // const detail = res.payload?.project || res.payload;
-                            // setCurrentProject(detail)
-                            // setShowViewModal(true)
+                            const res = await dispatch(getProject(project._id));
+                            if (!getProject.fulfilled.match(res)) return;
+                            const detail = res.payload?.project || res.payload;
+                            setCurrentProject(detail);
+                            setShowViewModal(true);
                           }}
                           className="btn-primary"
                         >
@@ -456,7 +455,7 @@ const ProjectsPage = () => {
                     <ul className="list-disc list-inside text-sm text-slate-700">
                       {currentProject.files.map((file) => {
                         <li key={file._id || file.fileUrl}>
-                          {file._id || file.fileUrl}
+                          {file.originalName}
                         </li>;
                       })}
                     </ul>
@@ -488,7 +487,7 @@ const ProjectsPage = () => {
                   className="input w-full"
                   placeholder="Search by file name, project title or student name"
                   value={reportSearch}
-                  onChange={(e) => setIsReportOpen(e.target.value)}
+                  onChange={(e) => setReportSearch(e.target.value)}
                 />
               </div>
 
@@ -510,7 +509,7 @@ const ProjectsPage = () => {
                             {f.projectTitle} - {f.studentName}
                           </div>
                         </div>
-                        <button className="btn-outline btn-small">
+                        <button onClick={() => handleDownloadFile(f)} className="btn-outline btn-small">
                           Download
                         </button>
                       </div>
