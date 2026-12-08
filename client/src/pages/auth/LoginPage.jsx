@@ -19,7 +19,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
-  
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -53,37 +53,25 @@ const LoginPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
-    const data = new FormData();
-
-    data.append("email", formData.email);
-    data.append("password", formData.password);
-    data.append("role", formData.role);
-
-    dispatch(login(data));
+    if (!validateForm()) return;
+    dispatch(
+      login({
+        email: formData.email,
+        password: formData.password,
+        role: formData.role,
+      }),
+    );
   };
 
   useEffect(() => {
-    if (authUser) {
-      switch (formData.role) {
-        case "Student":
-          navigate("/student");
-          break;
-        case "Lecturer":
-          navigate("/lecturer");
-          break;
-        case "Admin":
-          navigate("/admin");
-          break;
-        default:
-          navigate("/login");
-      }
-    }
-  }, [authUser]);
+  if (authUser) {
+    const dest =
+      authUser.role === "Admin" ? "/admin"
+      : authUser.role === "Teacher" ? "/lecturer"
+      : "/student";
+    navigate(dest);
+  }
+}, [authUser, navigate]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">

@@ -1,197 +1,135 @@
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { X } from "lucide-react";
 import { createTeacher } from "../../store/slices/adminSlice";
 import { toggleTeacherModal } from "../../store/slices/popupSlice";
-import { X } from "lucide-react";
+
+const DEPARTMENTS = [
+  "BioChemistry", "Business Administration", "Computer Science", "Economics",
+  "Geology", "Information Technology", "International Relations", "Law",
+  "Political Science", "Public Health", "Medical Laboratory Science",
+  "Nursing Science", "Software Engineering",
+];
+
+const EXPERTISE = [
+  "Artificial Intelligence", "Business Admin Expertise", "Cloud Computing",
+  "Cybersecurity", "Database Systems", "Data Science", "Mobile App Development",
+  "Blockchain Technology", "Internet of Things", "Web Development",
+  "Machine Learning", "Big Data Analytics", "Operating Systems",
+  "Software Development", "Human-Computer Interaction",
+  "Public Health", "Public Law", "Linguistics",
+  "Object Oriented Programming", "Geology Explorer",
+];
 
 const AddTeacher = () => {
   const dispatch = useDispatch();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    department: "",
-    password: "",
-    expertise: "",
-    maxStudents: 1,
-  });
+  const { loading } = useSelector((state) => state.admin);
 
-  const hCreateTeacher = (e) => {
+  const [formData, setFormData] = useState({
+    name: "", email: "", department: "", password: "",
+    expertise: "", maxStudents: 10,
+  });
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    dispatch(createTeacher(formData));
-    setFormData({
-      name: "",
-      email: "",
-      department: "",
-      password: "",
-      expertise: "",
-      maxStudents: 1,
-    });
-    dispatch(toggleTeacherModal());
+    setError("");
+    try {
+      await dispatch(
+        createTeacher({
+          ...formData,
+          maxStudents: Number(formData.maxStudents),
+        })
+      ).unwrap();
+      setFormData({
+        name: "", email: "", department: "", password: "",
+        expertise: "", maxStudents: 10,
+      });
+      dispatch(toggleTeacherModal());
+    } catch (err) {
+      setError(err || "Failed to create lecturer");
+    }
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4 max-h-screen overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-slate-900">
-            {"Add Lecturer"}
-          </h3>
+          <h3 className="text-lg font-semibold text-slate-900">Add Lecturer</h3>
           <button
             onClick={() => dispatch(toggleTeacherModal())}
             className="text-slate-400 hover:text-slate-600"
+            aria-label="Close"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
-        <form onSubmit={hCreateTeacher} className="space-y-4">
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-sm text-red-600">{error}</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Full Name
-            </label>
+            <label className="block text-sm font-medium text-slate-700">Full Name</label>
             <input
-              type="text"
-              required
+              type="text" required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Email
-            </label>
+            <label className="block text-sm font-medium text-slate-700">Email</label>
             <input
-              type="email"
-              required
+              type="email" required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Password
-            </label>
+            <label className="block text-sm font-medium text-slate-700">Password</label>
             <input
-              type="password"
-              required
+              type="password" required minLength={8}
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.password}
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Department
-            </label>
-
+            <label className="block text-sm font-medium text-slate-700">Department</label>
             <select
-              className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               required
+              className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.department}
-              onChange={(e) =>
-                setFormData({ ...formData, department: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, department: e.target.value })}
             >
-              <option value="BioChemistry">BioChemistry</option>
-              <option value="Business Administration">
-                Business Administration
-              </option>
-              <option value="Computer Science">Computer Science</option>
-              <option value="Economics">Economics</option>
-              <option value="Geology">Geology</option>
-              <option value="Information Technology">
-                Information Technology
-              </option>
-              <option value="International Relations">
-                International Relations
-              </option>
-              <option value="Law">Law</option>
-              <option value="Political Science">Political Science</option>
-
-              <option value="Public Health">Public Health</option>
-
-              <option value="Medical Laboratory Science">
-                Medical Laboratory Science
-              </option>
-              <option value="Nursing Science">Nursing Science</option>
-
-              <option value="Software Engineering">Software Engineering</option>
+              <option value="" disabled>Select department</option>
+              {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </div>
-
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Expertise
-            </label>
-
+            <label className="block text-sm font-medium text-slate-700">Expertise</label>
             <select
-              className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               required
+              className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.expertise}
-              onChange={(e) =>
-                setFormData({ ...formData, expertise: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
             >
-              <option value="" disabled>Select expertise</option>.
-              <option value="Artificial Intelligence">
-                Artificial Intelligence
-              </option>
-              <option value="Business Admin Expertise">
-                Business Admin Expertise
-              </option>
-              <option value="Cloud Computing">Cloud Computing</option>
-              <option value="Cybersecurity">Cybersecurity</option>
-              <option value="Database Systems">Database Systems</option>
-              <option value="Data Science">Data Science</option>
-              <option value="Mobile App Development">
-                Mobile App Development
-              </option>
-              <option value="Blockchain Technology">
-                Blockchain Technology
-              </option>
-              <option value="Internet of Things">Internet of Things</option>
-              <option value="Web Development">Web Development</option>
-              <option value="Machine Learning">Machine Learning</option>
-              <option value="Big Data Analytics">Big Data Analytics</option>
-              <option value="Operating Systems">Operating Systems</option>
-              <option value="Software Development">Software Development</option>
-              <option value="Human-Computer Interaction">
-                Human-Computer Interaction
-              </option>
-              <option value="Public Health">Public Health</option>
-              <option value="Public Law">Public Law</option>
-              <option value="Linguistics">Linguistics</option>
-              <option value="Object Oriented Programming">
-                Object Oriented Programming
-              </option>
-              <option value="Geology Explorer">Geology Explorer</option>
+              <option value="" disabled>Select expertise</option>
+              {EXPERTISE.map((e) => <option key={e} value={e}>{e}</option>)}
             </select>
           </div>
-
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Max Students
-            </label>
+            <label className="block text-sm font-medium text-slate-700">Max Students</label>
             <input
-              type="number"
-              required
-              max={10}
-              min={1}
+              type="number" required min={1} max={10}
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.maxStudents}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  maxStudents: Number(e.target.value),
-                })
-              }
+              onChange={(e) => setFormData({ ...formData, maxStudents: e.target.value })}
             />
           </div>
 
@@ -200,11 +138,12 @@ const AddTeacher = () => {
               type="button"
               onClick={() => dispatch(toggleTeacherModal())}
               className="btn-danger"
+              disabled={loading}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
-              Add Lecturer
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? "Adding..." : "Add Lecturer"}
             </button>
           </div>
         </form>

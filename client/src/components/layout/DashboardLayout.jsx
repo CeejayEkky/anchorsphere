@@ -1,41 +1,37 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
-import { Outlet } from "react-router-dom";
 
 const DashboardLayout = ({ userRole }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
+
+  // Persist desktop preference on resize
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setSidebarOpen(true);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-50 pt-16">
-      <Navbar
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-        userRole={userRole}
-      />
+      <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-      <div className="flex">
-        <Sidebar
-          open={sidebarOpen}
-          setOpen={setSidebarOpen}
-          userRole={userRole}
-        />
+      <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} userRole={userRole} />
 
-        <main
-          className={`flex-1 transition-all duration-300 ${sidebarOpen ? "lg:ml-64" : "lg:ml-20"}`}
-        >
-          <div className="p-6">
-            <Outlet />
-          </div>
-        </main>
-      </div>
-
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <main
+        className={`transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-20"
+        }`}
+      >
+        <div className="p-6">
+          <Outlet />
+        </div>
+      </main>
     </div>
   );
 };
