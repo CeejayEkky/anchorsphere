@@ -13,7 +13,7 @@ axiosInstance.interceptors.response.use(
     const isMeCheck =
       error.config?.url?.includes("/auth/me") &&
       error.response?.status === 401;
-    if (isMeCheck) return Promise.reject(error);
+    if (isMeCheck) return Promise.reject(error); // <- silent
 
     // Surface the real reason in dev
     if (import.meta.env.DEV) {

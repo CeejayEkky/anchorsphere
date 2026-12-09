@@ -1,4 +1,4 @@
-import * as projectServices from "../services/projectService.js";
+import * as projectService from "../services/projectService.js";
 import * as fileServices from "../services/fileService.js";
 import { asyncHandler } from "../middlewares/asyncHandle.js";
 import ErrorHandler from "../middlewares/error.js";
@@ -7,7 +7,7 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
   const { projectId, fileId } = req.params;
   const user = req.user;
 
-  const project = await projectServices.getProjectById(projectId);
+  const project = await projectService.getProjectById(projectId);
   if (!project) return next(new ErrorHandler("Project not found", 404));
 
   const userRole = (user.role || "").toLowerCase();

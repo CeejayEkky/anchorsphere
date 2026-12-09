@@ -1,8 +1,7 @@
 import { asyncHandler } from "../middlewares/asyncHandle.js";
 import ErrorHandler from "../middlewares/error.js";
 import { User } from "../models/user.js";
-import * as userServices from "../services/userServices.js";
-import * as projectServices from "../services/projectService.js";
+import * as projectService from "../services/projectService.js";
 import * as notificationService from "../services/notificationService.js";
 import * as requestService from "../services/requestService.js";
 import { Project } from "../models/project.js";
@@ -161,13 +160,13 @@ export const markComplete = asyncHandler(async (req, res, next) => {
   const { projectId } = req.params;
   const teacherId = req.user._id;
 
-  const project = await projectServices.getProjectById(projectId);
+  const project = await projectService.getProjectById(projectId);
 
   if (!project) return next(new ErrorHandler("Project not found", 404));
   if (!project.supervisor || project.supervisor._id.toString() !== teacherId.toString()) {
     return next(new ErrorHandler("Not authorized to mark complete", 403));
   }
-  const updatedProject = await projectServices.markComplete(projectId);
+  const updatedProject = await projectService.markComplete(projectId);
 
   await notificationService.notifyUser(
     project.student._id,
@@ -191,7 +190,7 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
   const teacherId = req.user._id;
   const { message, title, type } = req.body;
 
-  const project = await projectServices.getProjectById(projectId);
+  const project = await projectService.getProjectById(projectId);
 
   if (!project) return next(new ErrorHandler("Project not found", 404));
   if (!project.supervisor || project.supervisor._id.toString() !== teacherId.toString()) {
@@ -203,7 +202,7 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
     );
 
   const { project: updatedProject, latestFeedback } =
-    await projectServices.addFeedback(
+    await projectService.addFeedback(
       projectId,
       teacherId,
       message,
@@ -232,7 +231,7 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
 export const getFiles = asyncHandler(async (req, res, next) => {
   const teacherId = req.user._id;
 
-  const projects = await projectServices.getProjectsBySupervisor(teacherId)
+  const projects = await projectService.getProjectsBySupervisor(teacherId)
 
   const allFiles = projects.flatMap((project) => project.files.map((file) => ({
     ...file.toObject(),
@@ -256,7 +255,7 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
   const { projectId, fileId } = req.params;
   const supervisorId = req.user._id
 
-  const project = await projectServices.getProjectById(projectId)
+  const project = await projectService.getProjectById(projectId)
   if(!project) return next(new ErrorHandler("Project not found", 404))
     
   if(project.supervisor._id.toString() !== supervisorId.toString()) {

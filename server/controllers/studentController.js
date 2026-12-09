@@ -1,8 +1,7 @@
 import { asyncHandler } from "../middlewares/asyncHandle.js";
 import ErrorHandler from "../middlewares/error.js";
 import { User } from "../models/user.js";
-import * as userServices from "../services/userServices.js";
-import * as projectServices from "../services/projectService.js";
+import * as projectService from "../services/projectService.js";
 import * as notificationService from "../services/notificationService.js";
 import * as requestService from "../services/requestService.js";
 import { Project } from "../models/project.js";
@@ -247,7 +246,7 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
   const { projectId, fileId } = req.params;
   const studentId = req.user._id;
 
-  const project = await projectServices.getProjectById(projectId);
+  const project = await projectService.getProjectById(projectId);
   if (!project) return next(new ErrorHandler("Project not found", 404));
 
   if (project.student.toString() !== studentId.toString()) {

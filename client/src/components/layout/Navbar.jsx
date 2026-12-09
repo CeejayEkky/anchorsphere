@@ -138,7 +138,7 @@ const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                       <p className="text-sm font-medium text-slate-800">
                         {authUser?.name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 truncate">
                         {authUser?.email}
                       </p>
                       <p className="text-xs text-blue-600 capitalize font-medium mt-1">
