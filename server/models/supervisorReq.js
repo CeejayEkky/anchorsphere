@@ -13,7 +13,7 @@ const supervisorReqSchema = new mongoose.Schema(
       required: [true, "Supervisor ID is required"],
     },
     message: {
-      type: Date,
+      type: String,
       required: [true, "Message is required"],
       trim: true,
       maxLength: [250, "Message cannot be more than 250 characters"],

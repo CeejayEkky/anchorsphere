@@ -172,6 +172,7 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
         pendingRequests,
         completedProjects,
         pendingProjects,
+        nearingDeadlines,
       },
     },
   });
@@ -179,7 +180,7 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
 export const assignSupervisor = asyncHandler(async (req, res, next) => {
   const { studentId, supervisorId } = req.body;
 
-  if (studentId || !supervisorId) {
+  if (!studentId || !supervisorId) {
     return next(
       new ErrorHandler("Student ID and Supervisor ID are required", 400),
     );

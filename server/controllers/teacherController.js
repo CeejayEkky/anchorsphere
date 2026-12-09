@@ -48,11 +48,7 @@ export const getTeacherDashboardStats = asyncHandler(async (req, res, next) => {
 });
 
 export const getRequests = asyncHandler(async (req, res, next) => {
-  const { supervisor } = req.query;
-
-  const filters = {};
-  if (supervisor) filters.supervisor = supervisor;
-
+  const filters = { supervisor: req.user._id };
   const { requests, total } = await requestService.getAllRequests(filters);
 
   const updatedRequests = await Promise.all(
@@ -168,7 +164,7 @@ export const markComplete = asyncHandler(async (req, res, next) => {
   const project = await projectServices.getProjectById(projectId);
 
   if (!project) return next(new ErrorHandler("Project not found", 404));
-  if (project.supervisor._id.toString() !== teacherId.toString()) {
+  if (!project.supervisor || project.supervisor._id.toString() !== teacherId.toString()) {
     return next(new ErrorHandler("Not authorized to mark complete", 403));
   }
   const updatedProject = await projectServices.markComplete(projectId);
@@ -198,12 +194,12 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
   const project = await projectServices.getProjectById(projectId);
 
   if (!project) return next(new ErrorHandler("Project not found", 404));
-  if (project.supervisor._id.toString() !== teacherId.toString()) {
-    return next(new ErrorHandler("Not authorized to mark complete", 403));
+  if (!project.supervisor || project.supervisor._id.toString() !== teacherId.toString()) {
+    return next(new ErrorHandler("Not authorized to add feedback", 403));
   }
   if (!message || !title)
     return next(
-      new ErrorHandler("Feedback title and message are received", 400),
+      new ErrorHandler("Feedback title and message are required", 400),
     );
 
   const { project: updatedProject, latestFeedback } =
@@ -233,7 +229,7 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const getFiles = asyncHandler(async (res, req, next) => {
+export const getFiles = asyncHandler(async (req, res, next) => {
   const teacherId = req.user._id;
 
   const projects = await projectServices.getProjectsBySupervisor(teacherId)
@@ -263,7 +259,7 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
   const project = await projectServices.getProjectById(projectId)
   if(!project) return next(new ErrorHandler("Project not found", 404))
     
-  if(project.supervisor.toString() !== supervisorId.toString()) {
+  if(project.supervisor._id.toString() !== supervisorId.toString()) {
     return next(
       new ErrorHandler("Not authorized to download file", 403)
     )

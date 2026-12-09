@@ -64,14 +64,16 @@ const LoginPage = () => {
   };
 
   useEffect(() => {
-  if (authUser) {
-    const dest =
-      authUser.role === "Admin" ? "/admin"
-      : authUser.role === "Teacher" ? "/lecturer"
-      : "/student";
-    navigate(dest);
-  }
-}, [authUser, navigate]);
+    if (authUser) {
+      const dest =
+        authUser.role === "Admin"
+          ? "/admin"
+          : authUser.role === "Teacher"
+            ? "/lecturer"
+            : "/student";
+      navigate(dest);
+    }
+  }, [authUser, navigate]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
@@ -159,6 +161,18 @@ const LoginPage = () => {
               >
                 Forgot your password?
               </Link>
+            </div>
+
+            <div className="text-center pt-2">
+              <p className="text-sm text-slate-600">
+                Don't have an account?{" "}
+                <Link
+                  to="/register"
+                  className="text-violet-600 hover:text-violet-500 font-medium"
+                >
+                  Create one
+                </Link>
+              </p>
             </div>
 
             <button

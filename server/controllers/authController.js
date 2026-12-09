@@ -12,6 +12,9 @@ export const regUser = asyncHandler(async (req, res, next) => {
   if (!name || !email || !password || !role) {
     return next(new ErrorHandler("Please provide all required fields", 400));
   }
+  if (!["Student", "Teacher"].includes(role)) {        // ← block Admin self-register
+    return next(new ErrorHandler("Invalid role", 400));
+  }
   let user = await User.findOne({ email });
 
   if (user) {

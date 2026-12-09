@@ -68,6 +68,8 @@ const AddStudent = () => {
               type="email" required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.email}
+              pattern=".+@student\.aul\.edu\.ng$"
+              title="Must be a @student.aul.edu.ng email"
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />
           </div>

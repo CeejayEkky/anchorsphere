@@ -175,8 +175,8 @@ const studentSlice = createSlice({
       state.supervisors = action.payload?.supervisors || action.payload || [];
     });
     builder.addCase(uploadFiles.fulfilled, (state, action) => {
-      const newFiles = action.payload?.project?.files || action.payload || [];
-      state.files = [...state, files, ...newFiles];
+      const newFiles = action.payload?.files || [];
+      state.files = [...(state.files || []), ...newFiles];
     });
     builder.addCase(getFeedback.fulfilled, (state, action) => {
       state.feedback = action.payload || [];

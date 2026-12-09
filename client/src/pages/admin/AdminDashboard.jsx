@@ -8,10 +8,11 @@ import { X, Plus, User, Box, AlertCircle, Folder, AlertTriangle, FileText } from
 import AddStudent from "../../components/modal/AddStudent";
 import AddTeacher from "../../components/modal/AddTeacher";
 import {
-  getAllProjects, getDashboardStats, downloadProjectFile,
+  getAllProjects, getDashboardStats,
 } from "../../store/slices/adminSlice";
 import { getNotifications } from "../../store/slices/notificationSlice";
 import { toggleStudentModal, toggleTeacherModal } from "../../store/slices/popupSlice";
+import { downloadProjectFile } from "../../store/slices/projectSlice";
 
 const AdminDashboard = () => {
   const { isCreateStudentModalOpen, isCreateTeacherModalOpen } = useSelector((s) => s.popup);

@@ -137,8 +137,8 @@ export const assignSupervisor = createAsyncThunk(
       toast.success(res.data.message);
       return res.data.data;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to assign supervisor");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to assign supervisor");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -148,13 +148,13 @@ export const approveProject = createAsyncThunk(
   async (id, thunkAPI) => {
     try {
       const res = await axiosInstance.put(`/admin/project/${id}`, {
-        stats: "approved",
-      });
-      toast.success(res.data.message || "Project approved successfully");
+        status: "approved",
+      }); // ← was stats
+      toast.success(res.data.message || "Project approved");
       return id;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to approve project");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to approve");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -164,13 +164,13 @@ export const rejectProject = createAsyncThunk(
   async (id, thunkAPI) => {
     try {
       const res = await axiosInstance.put(`/admin/project/${id}`, {
-        stats: "rejected",
+        status: "rejected",
       });
-      toast.success(res.data.message || "Project rejected appropriately");
+      toast.success(res.data.message || "Project rejected");
       return id;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to reject project");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to reject");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -184,8 +184,8 @@ export const getProject = createAsyncThunk(
       });
       return res.data?.data?.project || res.data?.data || res.data;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to fetch project");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to fetch project");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -204,8 +204,14 @@ const adminSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(createStudent.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(createStudent.fulfilled, (state, action) => {
         if (state.users) state.users.unshift(action.payload);
+      })
+      .addCase(createStudent.rejected, (state) => {
+        state.loading = false;
       })
       .addCase(updateStudent.fulfilled, (state, action) => {
         if (state.users) {
@@ -219,9 +225,11 @@ const adminSlice = createSlice({
           state.users = state.users.filter((u) => u._id !== action.payload);
         }
       })
+      .addCase(createTeacher.pending, (state) => { state.loading = true; })
       .addCase(createTeacher.fulfilled, (state, action) => {
         if (state.users) state.users.unshift(action.payload);
       })
+      .addCase(createTeacher.rejected, (state) => { state.loading = false; })
       .addCase(updateTeacher.fulfilled, (state, action) => {
         if (state.users) {
           state.users = state.users.map((u) =>

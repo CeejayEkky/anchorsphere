@@ -9,7 +9,7 @@ const server = app.listen(PORT, ()=> {
     console.log(`SERVER IS RUNNING ON ${PORT}`);
 })
 
-process.on('unhandleRejection', (err) => {
+process.on('unhandledRejection', (err) => {
     console.error(`Unhandled Rejection: ${err.message}`);
     server.close(() => process.exit(1))
 })

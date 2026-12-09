@@ -5,20 +5,42 @@ import { createTeacher } from "../../store/slices/adminSlice";
 import { toggleTeacherModal } from "../../store/slices/popupSlice";
 
 const DEPARTMENTS = [
-  "BioChemistry", "Business Administration", "Computer Science", "Economics",
-  "Geology", "Information Technology", "International Relations", "Law",
-  "Political Science", "Public Health", "Medical Laboratory Science",
-  "Nursing Science", "Software Engineering",
+  "BioChemistry",
+  "Business Administration",
+  "Computer Science",
+  "Economics",
+  "Geology",
+  "Information Technology",
+  "International Relations",
+  "Law",
+  "Political Science",
+  "Public Health",
+  "Medical Laboratory Science",
+  "Nursing Science",
+  "Software Engineering",
 ];
 
 const EXPERTISE = [
-  "Artificial Intelligence", "Business Admin Expertise", "Cloud Computing",
-  "Cybersecurity", "Database Systems", "Data Science", "Mobile App Development",
-  "Blockchain Technology", "Internet of Things", "Web Development",
-  "Machine Learning", "Big Data Analytics", "Operating Systems",
-  "Software Development", "Human-Computer Interaction",
-  "Public Health", "Public Law", "Linguistics",
-  "Object Oriented Programming", "Geology Explorer",
+  "Artificial Intelligence",
+  "Business Admin Expertise",
+  "Cloud Computing",
+  "Cybersecurity",
+  "Database Systems",
+  "Data Science",
+  "Mobile App Development",
+  "Blockchain Technology",
+  "Internet of Things",
+  "Web Development",
+  "Machine Learning",
+  "Big Data Analytics",
+  "Operating Systems",
+  "Software Development",
+  "Human-Computer Interaction",
+  "Public Health",
+  "Public Law",
+  "Linguistics",
+  "Object Oriented Programming",
+  "Geology Explorer",
 ];
 
 const AddTeacher = () => {
@@ -26,8 +48,12 @@ const AddTeacher = () => {
   const { loading } = useSelector((state) => state.admin);
 
   const [formData, setFormData] = useState({
-    name: "", email: "", department: "", password: "",
-    expertise: "", maxStudents: 10,
+    name: "",
+    email: "",
+    department: "",
+    password: "",
+    expertise: "",
+    maxStudents: 10,
   });
   const [error, setError] = useState("");
 
@@ -39,11 +65,15 @@ const AddTeacher = () => {
         createTeacher({
           ...formData,
           maxStudents: Number(formData.maxStudents),
-        })
+        }),
       ).unwrap();
       setFormData({
-        name: "", email: "", department: "", password: "",
-        expertise: "", maxStudents: 10,
+        name: "",
+        email: "",
+        department: "",
+        password: "",
+        expertise: "",
+        maxStudents: 10,
       });
       dispatch(toggleTeacherModal());
     } catch (err) {
@@ -73,63 +103,108 @@ const AddTeacher = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700">Full Name</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Full Name
+            </label>
             <input
-              type="text" required
+              type="text"
+              required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Email</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Email
+            </label>
             <input
-              type="email" required
+              type="email"
+              required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              pattern=".+@aul\.edu\.ng$"
+              title="Must be an @aul.edu.ng email"
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Password</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Password
+            </label>
             <input
-              type="password" required minLength={8}
+              type="password"
+              required
+              minLength={8}
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Department</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Department
+            </label>
             <select
               required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.department}
-              onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, department: e.target.value })
+              }
             >
-              <option value="" disabled>Select department</option>
-              {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+              <option value="" disabled>
+                Select department
+              </option>
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Expertise</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Expertise
+            </label>
             <select
               required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.expertise}
-              onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, expertise: e.target.value })
+              }
             >
-              <option value="" disabled>Select expertise</option>
-              {EXPERTISE.map((e) => <option key={e} value={e}>{e}</option>)}
+              <option value="" disabled>
+                Select expertise
+              </option>
+              {EXPERTISE.map((e) => (
+                <option key={e} value={e}>
+                  {e}
+                </option>
+              ))}
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Max Students</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Max Students
+            </label>
             <input
-              type="number" required min={1} max={10}
+              type="number"
+              required
+              min={1}
+              max={10}
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.maxStudents}
-              onChange={(e) => setFormData({ ...formData, maxStudents: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, maxStudents: e.target.value })
+              }
             />
           </div>
 

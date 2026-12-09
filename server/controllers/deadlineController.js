@@ -13,36 +13,28 @@ export const createDeadline = asyncHandler(async (req, res, next) => {
   }
 
   const project = await getProjectById(id);
-  if (!project) {
-    return next(new ErrorHandler("Project not found", 404));
-  }
+  if (!project) return next(new ErrorHandler("Project not found", 404));
 
-  if (project.status === "completed") {
-    return next(new ErrorHandler("Project is already completed", 404));
-  }
+  if (project.status === "completed")
+    return next(new ErrorHandler("Project is already completed", 400));
+  if (project.status !== "approved")
+    // ← was comparing object to string
+    return next(new ErrorHandler("Project is not approved", 400));
 
-  if (project !== "approved") {
-    return next(new ErrorHandler("Project is not approved", 404));
-  }
-
-  const deadlineData = {
+  const deadline = await Deadline.create({
     name,
     dueDate: new Date(dueDate),
     createdBy: req.user._id,
-    project: project || null,
-  };
+    project: project._id, // ← was project (object)
+  });
 
-  const deadline = await Deadline.create(deadlineData);
+  await deadline.populate({ path: "createdBy", select: "name email" });
 
-  await deadline.populate([{ path: "createdBy", select: "name email" }]);
-
-  if (project) {
-    await Project.findByIdAndUpdate(
-      project,
-      { deadline: dueDate },
-      { new: true, runValidators: true },
-    );
-  }
+  await Project.findByIdAndUpdate(
+    project._id, // ← was project (object)
+    { deadline: new Date(dueDate) },
+    { new: true, runValidators: true },
+  );
 
   return res.status(201).json({
     success: true,

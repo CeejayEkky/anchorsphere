@@ -45,7 +45,7 @@ router.post(
 router.get(
   "/fetch-supervisors",
   isAuthenticated,
-  isAuthorized("Admin"),
+  isAuthorized("Student"),
   getAvailableSupervisor,
 );
 

@@ -7,25 +7,22 @@ export const downloadProjectFile = createAsyncThunk(
   async ({ projectId, fileId }, thunkAPI) => {
     try {
       const res = await axiosInstance.get(
-        `/${projectId}/files/${fileId}/download`,
-        { responseType: "blob" },
+        `/project/${projectId}/files/${fileId}/download`,      // ← was missing /project
+        { responseType: "blob" }
       );
       return { blob: res.data, projectId, fileId };
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to download file");
-      return thunkAPI.rejectWithValue(error.response.data.message)
+      toast.error(error.response?.data?.message || "Failed to download file");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
-  },
+  }
 );
 
 const projectSlice = createSlice({
   name: "project",
-  initialState: {
-    projects: [],
-    selected: null,
-  },
+  initialState: { projects: [], selected: null },
   reducers: {},
-  extraReducers: (builder) => {},
+  extraReducers: () => {},
 });
 
 export default projectSlice.reducer;

@@ -45,7 +45,7 @@ export const deleteNotification = createAsyncThunk(
   "deleteNotification",
   async (id, thunkAPI) => {
     try {
-      const res = await axiosInstance.put(`/notification/${id}/delete`);
+      const res = await axiosInstance.delete(`/notification/${id}/delete`);
       return id;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response.data.message);
@@ -81,7 +81,9 @@ const notificationSlice = createSlice({
       state.readCount = Math.max(0, state.readCount + 1);
     });
     builder.addCase(markAllAsRead.fulfilled, (state) => {
+      state.readCount += state.unreadCount;
       state.list = state.list.map((n) => ({ ...n, isRead: true }));
+      state.unreadCount = 0;
     });
     builder.addCase(deleteNotification.fulfilled, (state, action) => {
       const removed = state.list.find((n) => n._id === action.payload);
@@ -92,7 +94,7 @@ const notificationSlice = createSlice({
           state.unreadCount = Math.max(0, state.unreadCount - 1);
         }
         if (removed.isRead) {
-          state.unreadCount = Math.max(0, state.readCount - 1);
+          state.readCount = Math.max(0, state.readCount - 1);
         }
         if (removed.priority === "high") {
           state.highPriorityMessages = Math.max(

@@ -20,10 +20,13 @@ export const register = createAsyncThunk("auth/register", async (data, thunkAPI)
     toast.success(res.data.message || "Registered successfully");
     return res.data.user;
   } catch (error) {
-    const msg = error.response?.data?.message || "Registration failed";
-    toast.error(msg);
-    return thunkAPI.rejectWithValue(msg);
-  }
+    const msg =
+    error.response?.data?.message ||
+    error.response?.data?.error ||
+    (error.response ? `Server error (${error.response.status})` : "Cannot reach server — is the backend running?");
+  toast.error(msg);
+  return thunkAPI.rejectWithValue(msg);
+}
 });
 
 export const forgotPassword = createAsyncThunk("auth/forgot", async (data, thunkAPI) => {

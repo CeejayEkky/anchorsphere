@@ -9,15 +9,30 @@ export const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401) {
-      // Let the app's getUser() handle redirects on next mount.
-      // Only hard-redirect if we're on a protected page and not on auth pages.
-      const path = window.location.pathname;
-      const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"].some((p) =>
-        path.startsWith(p)
-      );
-      if (!isAuthPage) window.location.href = "/login";
+    // Expected: /auth/me returns 401 on cold start before login
+    const isMeCheck =
+      error.config?.url?.includes("/auth/me") &&
+      error.response?.status === 401;
+    if (isMeCheck) return Promise.reject(error);
+
+    // Surface the real reason in dev
+    if (import.meta.env.DEV) {
+      if (!error.response) {
+        console.error(
+          "🌐 Network error — backend unreachable or CORS blocked:",
+          error.message,
+          "→ check backend is running + FRONTEND_URL matches:",
+          window.location.origin
+        );
+      } else {
+        console.error(
+          "🔴 API error:",
+          error.response.status,
+          error.response.data
+        );
+      }
     }
+
     return Promise.reject(error);
   }
 );

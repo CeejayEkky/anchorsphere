@@ -1,12 +1,11 @@
-import ErrorHandler from "../middlewares/error.js";
 import { Project } from "../models/project.js";
+import ErrorHandler from "../middlewares/error.js";
 
-export const getProjectByStudent = async (studentId) => {
-  return await Project.findOne({ student: studentId }).sort({ createdAt: -1 });
-};
+export const getProjectByStudent = async (studentId) =>
+  Project.findOne({ student: studentId }).sort({ createdAt: -1 });
 
-export const createProject = async (projectData) => {
-  const project = new Project(projectData);
+export const createProject = async (data) => {
+  const project = new Project(data);
   await project.save();
   return project;
 };
@@ -16,98 +15,63 @@ export const getProjectById = async (id) => {
     .populate("student", "name email")
     .populate("supervisor", "name email")
     .populate("feedback.supervisorId", "name email");
-
-  if (!project) {
-    throw new ErrorHandler("Project not found", 404);
-  }
-
+  if (!project) throw new ErrorHandler("Project not found", 404);
   return project;
 };
 
 export const addFilesToProject = async (projectId, files) => {
   const project = await Project.findById(projectId);
+  if (!project) throw new ErrorHandler("Project not found", 404);
 
-  if (!project) {
-    throw new ErrorHandler("Project not found", 404);
-  }
-
-  const filesMetaData = files.map((file) => ({
-    fileType: file.mimetype,
-    fileUrl: file.path,
-    originalName: file.originalname,
+  const metadata = files.map((f) => ({
+    fileType: f.mimetype,
+    fileUrl: f.path,
+    originalName: f.originalname,
     uploadedAt: new Date(),
   }));
-
-  project.files.push(...filesMetaData);
+  project.files.push(...metadata);
   await project.save();
-
   return project;
 };
 
-export const getAllProjects = async () => {
-  const projects = await Project.find()
+export const getAllProjects = async (filters = {}) => {
+  return Project.find(filters)                       // ← now accepts filters
     .populate("student", "name email")
     .populate("supervisor", "name email")
     .sort({ createdAt: -1 });
-  return projects;
 };
+
+export const getProjectsBySupervisor = async (supervisorId) =>
+  getAllProjects({ supervisor: supervisorId });       // ← was unfiltered
 
 export const markComplete = async (projectId) => {
   const project = await Project.findByIdAndUpdate(
     projectId,
     { status: "completed" },
-    { new: true, runValidators: true },
+    { new: true, runValidators: true }
   )
     .populate("student", "name email")
     .populate("supervisor", "name email");
-
-  if (!project) {
-    throw new ErrorHandler("Project not found", 404);
-  }
-
+  if (!project) throw new ErrorHandler("Project not found", 404);
   return project;
 };
 
-export const addFeedback = async (
-  projectId,
-  supervisorId,
-  message,
-  title,
-  type,
-) => {
+export const addFeedback = async (projectId, supervisorId, message, title, type) => {
   const project = await Project.findById(projectId);
-
-  if (!project) {
-    throw new ErrorHandler("Project not found", 404);
-  }
-
-  project.feedback.push({
-    supervisorId,
-    message,
-    title,
-    type,
-  });
-
+  if (!project) throw new ErrorHandler("Project not found", 404);
+  project.feedback.push({ supervisorId, message, title, type });
   await project.save();
-  const latestFeedback = project.feedback[project.feedback.length - 1];
-  return { project, latestFeedback };
+  const latest = project.feedback[project.feedback.length - 1];
+  return { project, latestFeedback: latest };
 };
 
-export const getProjectsBySupervisor = async (supervisorId) => {
-  return await getAllProjects({ supervisor: supervisorId });
-};
-
-export const updateProject = async (id, updatedData) => {
-  const project = await Project.findByIdAndUpdate(id, updatedData, {
+export const updateProject = async (id, data) => {
+  const project = await Project.findByIdAndUpdate(id, data, {
     new: true,
     runValidators: true,
   })
     .populate("student", "name email")
     .populate("supervisor", "name email");
-
-  if (!project) {
-    throw new ErrorHandler("Project not found", 404);
-  }
-
+  if (!project) throw new ErrorHandler("Project not found", 404);
   return project;
 };

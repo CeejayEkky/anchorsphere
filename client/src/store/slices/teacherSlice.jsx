@@ -71,13 +71,13 @@ export const markComplete = createAsyncThunk(
   async (projectId, thunkAPI) => {
     try {
       const res = await axiosInstance.post(
-        `teacher/mark-complete/${projectId}`,
-      );
-      toast.success(res.data.message || "Mark completed ✅✅");
+        `/lecturer/mark-complete/${projectId}`,
+      ); // ← /lecturer
+      toast.success(res.data.message || "Marked complete");
       return { projectId };
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to mark complete");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to mark complete");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -87,17 +87,14 @@ export const addFeedback = createAsyncThunk(
   async ({ projectId, payload }, thunkAPI) => {
     try {
       const res = await axiosInstance.post(
-        `teacher/feedback/${projectId}`,
+        `/lecturer/feedback/${projectId}`,
         payload,
-      );
+      ); // ← /lecturer
       toast.success(res.data.message || "Feedback posted");
-      return {
-        projectId,
-        feedback: res.data.data?.feedback || res.data.data || res.data,
-      };
+      return { projectId, feedback: res.data.data?.feedback || res.data.data };
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to post feedback");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to post feedback");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -106,13 +103,11 @@ export const getAssignedStudents = createAsyncThunk(
   "getAssignedStudents",
   async (_, thunkAPI) => {
     try {
-      const res = await axiosInstance.post(`teacher/assigned-students`);
+      const res = await axiosInstance.get(`/lecturer/assigned-students`); // ← GET + /lecturer
       return res.data.data?.students || res.data.data || res.data;
     } catch (error) {
-      toast.error(
-        error.response.data.message || "Failed to fetch assigned students",
-      );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to fetch students");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -122,10 +117,8 @@ export const downloadSupervisorFile = createAsyncThunk(
   async ({ projectId, fileId }, thunkAPI) => {
     try {
       const res = await axiosInstance.get(
-        `/student/download/${projectId}/${fileId}`,
-        {
-          responseType: "blob",
-        },
+        `/lecturer/download/${projectId}/${fileId}`, // ← was /student/...
+        { responseType: "blob" },
       );
       return { blob: res.data, projectId, fileId };
     } catch (error) {
@@ -135,20 +128,17 @@ export const downloadSupervisorFile = createAsyncThunk(
   },
 );
 
-export const getFiles = createAsyncThunk(
-  "getFiles",
-  async (_, thunkAPI) => {
-    try {
-      const res = await axiosInstance.get(
-        `/lecturer/files`
-      );
-      return res.data?.data?.files || res.data.data;
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to fetch supervisor files");
-      return thunkAPI.rejectWithValue(error.response?.data?.message);
-    }
-  },
-);
+export const getFiles = createAsyncThunk("getFiles", async (_, thunkAPI) => {
+  try {
+    const res = await axiosInstance.get(`/lecturer/files`);
+    return res.data?.data?.files || res.data.data;
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Failed to fetch supervisor files",
+    );
+    return thunkAPI.rejectWithValue(error.response?.data?.message);
+  }
+});
 
 const teacherSlice = createSlice({
   name: "teacher",
@@ -179,23 +169,22 @@ const teacherSlice = createSlice({
       const { projectId, feedback } = action.payload;
       state.assignedStudents = state.assignedStudents.map((s) =>
         s.projectId === projectId ? { ...s, feedback } : s,
-      ); 
+      );
     });
     builder.addCase(markComplete.fulfilled, (state, action) => {
-      const projectId = action.payload;
-      state.assignedStudents = state.assignedStudents.map(s => {
+      const { projectId } = action.payload;
+      state.assignedStudents = state.assignedStudents.map((s) => {
         if (s.project._id === projectId) {
           return {
             ...s,
             project: {
               ...s.project,
               status: "completed",
-            }
-          }
+            },
+          };
         }
         return s;
-      })
-      
+      });
     });
     builder.addCase(getTeacherDashboardStats.fulfilled, (state, action) => {
       state.dashboardStats = action.payload;

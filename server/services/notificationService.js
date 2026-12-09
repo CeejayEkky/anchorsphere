@@ -1,8 +1,8 @@
 import { Notification } from "../models/notification.js";
 
-export const createNotification = async (notifyData) => {
-  const notification = new Notification(notifyData);
-  return await notification.save();
+export const createNotification = async (data) => {
+  const n = new Notification(data);
+  return await n.save();
 };
 
 export const notifyUser = async (
@@ -10,41 +10,28 @@ export const notifyUser = async (
   message,
   type = "general",
   link = null,
-  priority = "low",
+  priority = "low"
 ) => {
-  return await createNotification({
-    userId,
-    message,
-    type,
-    link,
-    priority,
-  });
+  try {
+    return await createNotification({
+      user: userId,          // ← was userId (wrong field name)
+      message,
+      type,
+      link,
+      priority,
+    });
+  } catch (err) {
+    // Never let a failed notification break the caller's flow
+    console.error("notifyUser failed:", err.message);
+    return null;
+  }
 };
 
-export const markAsRead = async (notificationId, userId) => {
-  return await Notification.findOneAndUpdate(
-    {
-      _id: notificationId,
-      user: userId,
-    },
-    { isRead: true },
-    { new: true },
-  );
-};
+export const markAsRead = async (id, userId) =>
+  Notification.findOneAndUpdate({ _id: id, user: userId }, { isRead: true }, { new: true });
 
-export const markAllAsRead = async (userId) => {
-  return await Notification.updateMany(
-    {
-      user: userId,
-      isRead: false,
-    },
-    { isRead: true },
-  );
-};
+export const markAllAsRead = async (userId) =>
+  Notification.updateMany({ user: userId, isRead: false }, { isRead: true });
 
-export const deleteNotification = async (notificationId, userId) => {
-  return await Notification.findOneAndDelete({
-    _id: notificationId,
-    user: userId,
-  });
-};
+export const deleteNotification = async (id, userId) =>
+  Notification.findOneAndDelete({ _id: id, user: userId });

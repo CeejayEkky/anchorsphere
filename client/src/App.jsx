@@ -1,15 +1,19 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { Loader } from "lucide-react";
+import { ToastContainer } from "react-toastify";
 
-// Auth Pages
+// Auth pages
 import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 
-// Dashboard Layouts
+// Layouts
 import DashboardLayout from "./components/layout/DashboardLayout";
 
-// Student Pages
+// Student
 import StudentDashboard from "./pages/student/StudentDashboard";
 import SubmitProposal from "./pages/student/SubmitProposal";
 import UploadFiles from "./pages/student/UploadFiles";
@@ -17,30 +21,41 @@ import SupervisorPage from "./pages/student/SupervisorPage";
 import FeedbackPage from "./pages/student/FeedbackPage";
 import NotificationsPage from "./pages/student/NotificationsPage";
 
-// Teacher Pages
+// Teacher
 import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import PendingRequests from "./pages/teacher/PendingRequests";
 import AssignedStudents from "./pages/teacher/AssignedStudents";
 import TeacherFiles from "./pages/teacher/TeacherFiles";
 
-import NotFound from "./pages/NotFound"
-
-// Admin Pages
+// Admin
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageStudents from "./pages/admin/ManageStudents";
 import ManageTeachers from "./pages/admin/ManageTeachers";
 import AssignSupervisor from "./pages/admin/AssignSupervisor";
 import DeadlinesPage from "./pages/admin/DeadlinesPage";
 import ProjectsPage from "./pages/admin/ProjectsPage";
-import { useDispatch, useSelector } from "react-redux";
-import { ToastContainer } from "react-toastify";
-import { Loader } from "lucide-react";
+
+import NotFound from "./pages/NotFound";
 import { getUser } from "./store/slices/authSlice";
-import { getAllUsers } from "./store/slices/adminSlice";
+import { getAllUsers, getAllProjects } from "./store/slices/adminSlice";   // ← added getAllProjects
 import { fetchDashboardStats } from "./store/slices/studentSlice";
 
+const ProtectedRoute = ({ children, allowedRoles }) => {                   // ← PascalCase
+  const { authUser } = useSelector((s) => s.auth);
+  if (!authUser) return <Navigate to="/login" replace />;
+
+  const role = authUser.role;
+  const allowed = !allowedRoles?.length || allowedRoles.includes(role);
+  if (!allowed) {
+    const dest =
+      role === "Admin" ? "/admin" : role === "Teacher" ? "/lecturer" : "/student";
+    return <Navigate to={dest} replace />;
+  }
+  return children;
+};
+
 const App = () => {
-  const { authUser, isCheckingAuth } = useSelector((state) => state.auth);
+  const { authUser, isCheckingAuth } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -48,42 +63,20 @@ const App = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if(authUser?.role === "Admin"){
-      dispatch(getAllUsers())
-      dispatch(getAllProjects())
+    if (!authUser) return;
+    if (authUser.role === "Admin") {
+      dispatch(getAllUsers());
+      dispatch(getAllProjects());
     }
-    if(authUser?.role === "Student"){
-      dispatch(fetchDashboardStats())
+    if (authUser.role === "Student") {
+      dispatch(fetchDashboardStats());
     }
-  })
-
-  const protectedRoute = ({ children, allowedRoles }) => {
-    if (!authUser) {
-      return <Navigate to="/login" replace />;
-    }
-
-    if (
-      allowedRoles?.length &&
-      authUser?.role &&
-      !allowedRoles.includes(authUser.role)
-    ) {
-      const redirectPath =
-        authUser.role === "Admin"
-          ? "/admin"
-          : authUser.role === "Teacher"
-            ? "/lecturer"
-            : "/student";
-
-      return <Navigate to={redirectPath} replace />;
-    }
-
-    return children;
-  };
+  }, [authUser, dispatch]);                                                // ← deps added
 
   if (isCheckingAuth && !authUser) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Loader className="size-10 animate-spin" />
+        <Loader className="w-10 h-10 animate-spin" />
       </div>
     );
   }
@@ -92,15 +85,16 @@ const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route
           path="/admin"
           element={
-            <protectedRoute allowedRoles={["Admin"]}>
-              <DashboardLayout userRole={"Admin"} />
-            </protectedRoute>
+            <ProtectedRoute allowedRoles={["Admin"]}>
+              <DashboardLayout userRole="Admin" />
+            </ProtectedRoute>
           }
         >
           <Route index element={<AdminDashboard />} />
@@ -114,9 +108,9 @@ const App = () => {
         <Route
           path="/student"
           element={
-            <protectedRoute allowedRoles={["Student"]}>
-              <DashboardLayout userRole={"Student"} />
-            </protectedRoute>
+            <ProtectedRoute allowedRoles={["Student"]}>
+              <DashboardLayout userRole="Student" />
+            </ProtectedRoute>
           }
         >
           <Route index element={<StudentDashboard />} />
@@ -130,9 +124,9 @@ const App = () => {
         <Route
           path="/lecturer"
           element={
-            <protectedRoute allowedRoles={["Teacher"]}>
-              <DashboardLayout userRole={"Teacher"} />
-            </protectedRoute>
+            <ProtectedRoute allowedRoles={["Teacher"]}>
+              <DashboardLayout userRole="Teacher" />
+            </ProtectedRoute>
           }
         >
           <Route index element={<TeacherDashboard />} />
@@ -141,24 +135,11 @@ const App = () => {
           <Route path="files" element={<TeacherFiles />} />
         </Route>
 
-        <Route path="/" element={<Navigate to={"/login"} relpace />} />
-        <Route path="/unauthorized" element={
-          <div className="min-h-screen flex items-center justify-center bg-slate-50">
-            <div className="text-center">
-              <h1 className="text-2xl font-bold text-slate-800 mb-4">Unauthorized Access</h1>
-              <p className="text-slate-600 mb-4">
-                You don't have permission to access this page.
-              </p>
-              <button onClick={() => window.history.back()} className="btn-primary">Go Back</button>
-            </div>
-          </div>
-        } />
-
+        <Route path="/" element={<Navigate to="/login" replace />} />    {/* ← was relpace */}
         <Route path="*" element={<NotFound />} />
-
-
       </Routes>
-      <ToastContainer theme="dark" />
+
+      <ToastContainer theme="dark" position="top-right" autoClose={3000} />
     </BrowserRouter>
   );
 };

@@ -1,62 +1,63 @@
 import { User } from "../models/user.js";
+import ErrorHandler from "../middlewares/error.js";
 
 export const createUser = async (userData) => {
-  try {
-    const user = new User(userData);
-    return await user.save();
-  } catch (error) {
-    throw new Error(`Error creating user: ${error.message}`);
-  }
+  const user = new User(userData);
+  return await user.save();
 };
 
 export const updateUser = async (id, updateData) => {
-  try {
-    return await User.findByIdAndUpdate(id, updateData, {
-      new: true,
-      runValidators: true,
-    }).select("-password");
-  } catch (error) {
-    throw new Error(`Error updating user: ${error.message}`);
-  }
+  const data = { ...updateData };
+  delete data.password;              // passwords must go through .save()
+  delete data.role;                   // role changes forbidden via update
+  return await User.findByIdAndUpdate(id, data, {
+    new: true,
+    runValidators: true,
+  }).select("-password");
 };
 
-export const getUserById = async (id) => {
-  return await User.findById(id).select(
-    "-password -resetPasswordToken -resetPasswordExpire",
-  );
-};
+export const getUserById = async (id) =>
+  User.findById(id).select("-password -resetPasswordToken -resetPasswordExpire");
 
 export const deleteUser = async (id) => {
   const user = await User.findById(id);
-  if (!user) {
-    throw new Error("User not found");
-  }
+  if (!user) throw new ErrorHandler("User not found", 404);
   return await user.deleteOne();
 };
 
 export const getAllUsers = async () => {
-  const query = { role: { $ne: "Admin" } };
-  const users = await User.find(query)
+  return User.find({ role: { $ne: "Admin" } })
     .select("-password -resetPasswordToken -resetPasswordExpire")
     .sort({ createdAt: -1 });
-
-  return users
 };
 
 export const assignSupervisorDirectly = async (studentId, supervisorId) => {
-  const student = await User.findOne({_id: studentId, role: "Student"})
-  const supervisor = await User.findOne({_id: supervisorId, role: "Teacher"})
+  const [student, supervisor] = await Promise.all([
+    User.findOne({ _id: studentId, role: "Student" }),
+    User.findOne({ _id: supervisorId, role: "Teacher" }),
+  ]);
+  if (!student || !supervisor)
+    throw new ErrorHandler("Student or Supervisor not found", 404);
+  if (!supervisor.hasCapacity())
+    throw new ErrorHandler("Supervisor is at max capacity", 400);
 
-  if (!student || !supervisor) {
-    throw new Error("Student or Supervisor not found")
-  }
-  if(!supervisor.hasCapacity()){
-    throw new Error("Student or Supervisor not found")
-  }
-  
   student.supervisor = supervisorId;
   supervisor.assignedStudents.push(studentId);
-  await Promise.all(student.save(), supervisor.save());
-  return { student, supervisor }
 
-}
+  await Promise.all([student.save(), supervisor.save()]);   // ← was Promise.all(a, b)
+  return { student, supervisor };
+};
+
+export const generateToken = (user, statusCode, message, res) => {
+  const token = user.generateToken();
+  const days = Number(process.env.COOKIE_EXPIRING_DATE) || 7;
+  return res
+    .status(statusCode)
+    .cookie("token", token, {
+      expires: new Date(Date.now() + days * 24 * 60 * 60 * 1000),
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    })
+    .json({ success: true, user, message, token });
+};

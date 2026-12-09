@@ -42,8 +42,8 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
     );
   }
 
-  if (existingProject && existingProject.status === "rejected"){
-    await Project.findByIdAndDelete(existingProject._id)
+  if (existingProject && existingProject.status === "rejected") {
+    await Project.findByIdAndDelete(existingProject._id);
   }
 
   const projectData = {
@@ -66,7 +66,11 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
   const studentId = req.user._id;
   const project = await projectService.getProjectById(projectId);
 
-  if (!project || project.student._id.toString() !== studentId.toString() || project.status === "rejected") {
+  if (
+    !project ||
+    project.student._id.toString() !== studentId.toString() ||
+    project.status === "rejected"
+  ) {
     return next(
       new ErrorHandler("Not authorized to upload files to this project.", 403),
     );
@@ -136,13 +140,8 @@ export const reqSupervisor = asyncHandler(async (req, res, next) => {
     return next(new ErrorHandler("Invalid supervisor selected.", 400));
   }
 
-  if (supervisor.maxStudents === supervisor.assignedStudents.length) {
-    return next(
-      new ErrorHandler(
-        "Selected supervisor has reached maximum student capacity.",
-        400,
-      ),
-    );
+  if (supervisor.assignedStudents.length >= supervisor.maxStudents) {
+    return next(new ErrorHandler("Supervisor is at max capacity.", 400));
   }
 
   const reqData = {
@@ -186,7 +185,7 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
     .limit(3)
     .lean();
 
-  const topNotifications = await Notification.findOne({ user: studentId })
+  const topNotifications = await Notification.find({ user: studentId })
     .populate("user", "name")
     .sort({ createdAt: -1 })
     .limit(3)
@@ -226,39 +225,37 @@ export const getFeedback = asyncHandler(async (req, res, next) => {
     );
   }
 
-  const sortedFeedback = project.feedback.sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  ).map((f) => ({
-    _id: f._id,
-    title: f.title,
-    message: f.message,
-    type: f.type,
-    createdAt: f.createdAt,
-    supervisorName: f.supervisorId?.name,
-    supervisorEmail: f.supervisorId?.email
-  }))
+  const sortedFeedback = project.feedback
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .map((f) => ({
+      _id: f._id,
+      title: f.title,
+      message: f.message,
+      type: f.type,
+      createdAt: f.createdAt,
+      supervisorName: f.supervisorId?.name,
+      supervisorEmail: f.supervisorId?.email,
+    }));
 
   res.status(200).json({
     success: true,
     data: { feedback: sortedFeedback },
-  })
+  });
 });
 
 export const downloadFile = asyncHandler(async (req, res, next) => {
   const { projectId, fileId } = req.params;
-  const studentId = req.user._id
+  const studentId = req.user._id;
 
-  const project = await projectServices.getProjectById(projectId)
-  if(!project) return next(new ErrorHandler("Project not found", 404))
-    
-  if(project.student.toString() !== studentId.toString()) {
-    return next(
-      new ErrorHandler("Not authorized to download file", 403)
-    )
+  const project = await projectServices.getProjectById(projectId);
+  if (!project) return next(new ErrorHandler("Project not found", 404));
+
+  if (project.student.toString() !== studentId.toString()) {
+    return next(new ErrorHandler("Not authorized to download file", 403));
   }
-  
-  const file = project.files.id(fileId)
-  if(!file) return next(new ErrorHandler("File not found", 404))
 
-  fileService.streamDownload(file.fileUrl, res, file.originalName)
-})
+  const file = project.files.id(fileId);
+  if (!file) return next(new ErrorHandler("File not found", 404));
+
+  fileService.streamDownload(file.fileUrl, res, file.originalName);
+});

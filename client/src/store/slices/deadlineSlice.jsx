@@ -31,8 +31,7 @@ const deadlineSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder.addCase(createDeadline.fulfilled, (state, action) => {
-      const item = action.payload;
-      if (item) state.deadlines.push;
+      if (action.payload) state.deadlines.push(action.payload);
     })
   },
 });
