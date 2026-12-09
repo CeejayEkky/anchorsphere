@@ -13,7 +13,7 @@ const NAV_BY_ROLE = {
     { name: "Feedback", path: "/student/feedback", icon: MessageCircle },
     { name: "Notifications", path: "/student/notifications", icon: Bell },
   ],
-  Teacher: [
+  Lecturer: [
     { name: "Home", path: "/lecturer", icon: Home },
     { name: "Pending Requests", path: "/lecturer/pending-requests", icon: Clock },
     { name: "Assigned Students", path: "/lecturer/assigned-students", icon: Users },

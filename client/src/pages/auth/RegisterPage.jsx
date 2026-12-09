@@ -23,7 +23,7 @@ const DEPARTMENTS = [
 
 const ROLE_DOMAINS = {
   Student: "@student.aul.edu.ng",
-  Teacher: "@aul.edu.ng",
+  Lecturer: "@aul.edu.ng",
 };
 
 const RegisterPage = () => {
@@ -109,7 +109,7 @@ const RegisterPage = () => {
       const dest =
         authUser.role === "Admin"
           ? "/admin"
-          : authUser.role === "Teacher"
+          : authUser.role === "Lecturer"
             ? "/lecturer"
             : "/student";
       navigate(dest, { replace: true });
@@ -166,7 +166,7 @@ const RegisterPage = () => {
                 onChange={handleChange}
                 className={`input ${errors.email ? "input-error" : ""}`}
                 placeholder={
-                  formData.role === "Teacher"
+                  formData.role === "Lecturer"
                     ? "you@aul.edu.ng"
                     : "you@student.aul.edu.ng"
                 }
@@ -187,7 +187,7 @@ const RegisterPage = () => {
                 disabled={isSigningUp}
               >
                 <option value="Student">Student</option>
-                <option value="Teacher">Teacher</option>
+                <option value="Lecturer">Lecturer</option>
                 {/* Admin removed — self-registration forbidden */}
               </select>
             </div>

@@ -40,10 +40,10 @@ const ForgotPasswordPage = () => {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-500 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-500 text-white rounded-full mb-4">
               <svg
                 className="w-8 h-8 text-white"
-                fill="none"
+                fill="#000000"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
@@ -98,7 +98,7 @@ const ForgotPasswordPage = () => {
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center rounded-full mb-4">
-            <KeyRound className="w-8 h-8 text-white" />
+            <KeyRound className="w-8 h-8 text-gray-600" />
           </div>
           <h1 className="text-2xl font-bold text-slate-800">Forgot Password</h1>
           <p className="text-slate-600 mt-2">

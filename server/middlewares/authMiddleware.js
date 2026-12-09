@@ -9,15 +9,40 @@ export const isAuthenticated = asyncHandler(async (req, res, next) => {
     return next(new ErrorHandler("Please login to access this resource.", 401));
   }
 
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  req.user = await User.findById(decoded.id).select(
-    "-resetPasswordToken -resetPasswordExpire",
-  );
-
-  if (!req.user) {
-    return next(new ErrorHandler("User not found with this id.", 404));
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (err) {
+    return next(new ErrorHandler("Invalid or expired session. Please login again.", 401));
   }
 
+  // Must include sessionId to be valid (older tokens without it are rejected)
+  if (!decoded.sessionId) {
+    return next(
+      new ErrorHandler("Session expired. Please login again.", 401)
+    );
+  }
+
+  const user = await User.findById(decoded.id)
+    .select("+sessionId -resetPasswordToken -resetPasswordExpire");
+
+  if (!user) {
+    return next(new ErrorHandler("User not found.", 404));
+  }
+
+  // THE core check — is this the currently active session?
+  if (!user.sessionId || user.sessionId !== decoded.sessionId) {
+    return next(
+      new ErrorHandler(
+        "This account has been logged in from another device. You have been logged out.",
+        401
+      )
+    );
+  }
+
+  // Strip sessionId before attaching to req (don't leak it downstream)
+  user.sessionId = undefined;
+  req.user = user;
   next();
 });
 

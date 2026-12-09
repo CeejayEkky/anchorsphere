@@ -141,7 +141,7 @@ export const getFiles = createAsyncThunk("getFiles", async (_, thunkAPI) => {
 });
 
 const teacherSlice = createSlice({
-  name: "teacher",
+  name: "lecturer",
   initialState: {
     assignedStudents: [],
     files: [],

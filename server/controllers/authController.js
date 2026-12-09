@@ -2,8 +2,9 @@ import { asyncHandler } from "../middlewares/asyncHandle.js";
 import ErrorHandler from "../middlewares/error.js";
 import { User } from "../models/user.js";
 import { generateForgetPasswordEmailTemplate } from "../utils/emailTemplates.js";
-import { generateToken } from "../utils/generateToken.js";
+// import { generateToken } from "../utils/generateToken.js";
 import crypto from "crypto";
+import { generateToken } from "../services/userServices.js";
 import { sendEmail } from "../services/emailService.js";
 
 export const regUser = asyncHandler(async (req, res, next) => {
@@ -12,7 +13,7 @@ export const regUser = asyncHandler(async (req, res, next) => {
   if (!name || !email || !password || !role) {
     return next(new ErrorHandler("Please provide all required fields", 400));
   }
-  if (!["Student", "Teacher"].includes(role)) {        // ← block Admin self-register
+  if (!["Student", "Lecturer"].includes(role)) {        // ← block Admin self-register
     return next(new ErrorHandler("Invalid role", 400));
   }
   let user = await User.findOne({ email });
@@ -23,7 +24,7 @@ export const regUser = asyncHandler(async (req, res, next) => {
   user = new User({ name, email, password, role });
   await user.save();
 
-  generateToken(user, 201, "User registered successfully", res);
+  await generateToken(user, 201, "User registered successfully", res);
 });
 
 export const loginUser = asyncHandler(async (req, res, next) => {
@@ -40,7 +41,7 @@ export const loginUser = asyncHandler(async (req, res, next) => {
   if (!isPasswordMatched) {
     return next(new ErrorHandler("Invalid email, password or role", 401));
   }
-  generateToken(user, 200, "User logged in successfully", res);
+  await generateToken(user, 200, "User logged in successfully", res);
 });
 
 export const getUser = asyncHandler(async (req, res, next) => {
@@ -52,11 +53,17 @@ export const getUser = asyncHandler(async (req, res, next) => {
 });
 
 export const logout = asyncHandler(async (req, res, next) => {
+  if (req.user?._id) {
+    await User.findByIdAndUpdate(req.user._id, { sessionId: null });
+  }
+
   res
     .status(200)
     .cookie("token", "", {
       expires: new Date(Date.now()),
       httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
     })
     .json({
       success: true,
@@ -129,5 +136,5 @@ export const resetPassword = asyncHandler(async (req, res, next) => {
 
     await user.save();
 
-    generateToken(user, 200, "Password reset successfully", res);
+    await generateToken(user, 200, "Password reset successfully", res);
 });

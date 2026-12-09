@@ -20,7 +20,7 @@ const TeacherFiles = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const dispatch = useDispatch();
-  const filesFromStore = useSelector((state) => state.teacher.files) || [];
+  const filesFromStore = useSelector((state) => state.lecturer.files) || [];
 
   useEffect(() => {
     dispatch(getFiles());

@@ -37,18 +37,28 @@ import ProjectsPage from "./pages/admin/ProjectsPage";
 
 import NotFound from "./pages/NotFound";
 import { getUser } from "./store/slices/authSlice";
-import { getAllUsers, getAllProjects } from "./store/slices/adminSlice";   // ← added getAllProjects
+import { getAllUsers, getAllProjects } from "./store/slices/adminSlice"; // ← added getAllProjects
 import { fetchDashboardStats } from "./store/slices/studentSlice";
 
-const ProtectedRoute = ({ children, allowedRoles }) => {                   // ← PascalCase
-  const { authUser } = useSelector((s) => s.auth);
-  if (!authUser) return <Navigate to="/login" replace />;
-
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  // ← PascalCase
+  const { authUser, isCheckingAuth } = useSelector((s) => s.auth);
+  if (isCheckingAuth)
+    return (
+  <div className="h-screen flex items-center justify-center">
+        <Loader className="w-10 h-10 animate-spin" />
+      </div>
+    );
+    if (!authUser) return <Navigate to="/login" replace />;
   const role = authUser.role;
   const allowed = !allowedRoles?.length || allowedRoles.includes(role);
   if (!allowed) {
     const dest =
-      role === "Admin" ? "/admin" : role === "Teacher" ? "/lecturer" : "/student";
+      role === "Admin"
+        ? "/admin"
+        : role === "Lecturer"
+          ? "/lecturer"
+          : "/student";
     return <Navigate to={dest} replace />;
   }
   return children;
@@ -58,6 +68,7 @@ const App = () => {
   const { authUser, isCheckingAuth } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
 
+  // Add this inside App component, below your other useEffects
   useEffect(() => {
     dispatch(getUser());
   }, [dispatch]);
@@ -71,15 +82,21 @@ const App = () => {
     if (authUser.role === "Student") {
       dispatch(fetchDashboardStats());
     }
-  }, [authUser, dispatch]);                                                // ← deps added
+  }, [authUser, dispatch]);
 
-  if (isCheckingAuth && !authUser) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Loader className="w-10 h-10 animate-spin" />
-      </div>
-    );
-  }
+   useEffect(() => {
+    if (!authUser) return;
+
+    const checkSession = () => dispatch(getUser());
+    
+    window.addEventListener("focus", checkSession);
+    const interval = setInterval(checkSession, 30000);
+
+    return () => {
+      window.removeEventListener("focus", checkSession);
+      clearInterval(interval);
+    };
+  }, [authUser, dispatch]);
 
   return (
     <BrowserRouter>
@@ -88,7 +105,6 @@ const App = () => {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-
         <Route
           path="/admin"
           element={
@@ -104,7 +120,6 @@ const App = () => {
           <Route path="deadlines" element={<DeadlinesPage />} />
           <Route path="projects" element={<ProjectsPage />} />
         </Route>
-
         <Route
           path="/student"
           element={
@@ -120,12 +135,11 @@ const App = () => {
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
-
         <Route
           path="/lecturer"
           element={
-            <ProtectedRoute allowedRoles={["Teacher"]}>
-              <DashboardLayout userRole="Teacher" />
+            <ProtectedRoute allowedRoles={["Lecturer"]}>
+              <DashboardLayout userRole="Lecturer" />
             </ProtectedRoute>
           }
         >
@@ -134,8 +148,8 @@ const App = () => {
           <Route path="assigned-students" element={<AssignedStudents />} />
           <Route path="files" element={<TeacherFiles />} />
         </Route>
-
-        <Route path="/" element={<Navigate to="/login" replace />} />    {/* ← was relpace */}
+        <Route path="/" element={<Navigate to="/login" replace />} />{" "}
+        {/* ← was relpace */}
         <Route path="*" element={<NotFound />} />
       </Routes>
 

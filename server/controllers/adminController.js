@@ -84,11 +84,11 @@ export const createTeacher = asyncHandler(async (req, res, next) => {
       : typeof experties === "string" && experties.trim() !== ""
         ? experties.split(",").map((s) => s.trim())
         : [],
-    role: "Teacher",
+    role: "Lecturer",
   });
   res.status(201).json({
     success: true,
-    message: "Teacher created successfully",
+    message: "Lecturer created successfully",
     data: { user },
   });
 });
@@ -100,11 +100,11 @@ export const updateTeacher = asyncHandler(async (req, res, next) => {
 
   const user = await userServices.updateUser(id, updateData);
   if (!user) {
-    return next(new ErrorHandler("Teacher not found", 404));
+    return next(new ErrorHandler("Lecturer not found", 404));
   }
   res.status(200).json({
     success: true,
-    message: "Teacher updated successfully",
+    message: "Lecturer updated successfully",
     data: { user },
   });
 });
@@ -113,17 +113,17 @@ export const deleteTeacher = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   const user = await userServices.getUserById(id);
   if (!user) {
-    return next(new ErrorHandler("Teacher not found", 404));
+    return next(new ErrorHandler("Lecturer not found", 404));
   }
 
-  if (user.role !== "Teacher") {
-    return next(new ErrorHandler("User is not a teacher", 400));
+  if (user.role !== "Lecturer") {
+    return next(new ErrorHandler("User is not a lecturer", 400));
   }
 
   await userServices.deleteUser(id);
   res.status(200).json({
     success: true,
-    message: "Teacher deleted successfully",
+    message: "Lecturer deleted successfully",
   });
 });
 
@@ -154,12 +154,22 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
     pendingProjects,
   ] = await Promise.all([
     User.countDocuments({ role: "Student" }),
-    User.countDocuments({ role: "Teacher" }),
+    User.countDocuments({ role: "Lecturer" }),
     Project.countDocuments(),
     SupervisorRequest.countDocuments({ status: "pending" }),
     Project.countDocuments({ status: "completed" }),
     Project.countDocuments({ status: "pending" }),
   ]);
+
+  const threeDaysFromNow = new Date();
+  threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
+
+  const nearingDeadlines = await Project.countDocuments({
+    deadline: {
+      $gte: new Date(), // Must be in the future
+      $lte: threeDaysFromNow, // But within the next 3 days
+    },
+  });
 
   res.status(200).json({
     success: true,

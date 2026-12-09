@@ -1,5 +1,6 @@
 import { User } from "../models/user.js";
 import ErrorHandler from "../middlewares/error.js";
+import crypto from "crypto";
 
 export const createUser = async (userData) => {
   const user = new User(userData);
@@ -34,7 +35,7 @@ export const getAllUsers = async () => {
 export const assignSupervisorDirectly = async (studentId, supervisorId) => {
   const [student, supervisor] = await Promise.all([
     User.findOne({ _id: studentId, role: "Student" }),
-    User.findOne({ _id: supervisorId, role: "Teacher" }),
+    User.findOne({ _id: supervisorId, role: "Lecturer" }),
   ]);
   if (!student || !supervisor)
     throw new ErrorHandler("Student or Supervisor not found", 404);
@@ -48,9 +49,16 @@ export const assignSupervisorDirectly = async (studentId, supervisorId) => {
   return { student, supervisor };
 };
 
-export const generateToken = (user, statusCode, message, res) => {
-  const token = user.generateToken();
+export const generateToken = async (user, statusCode, message, res) => {
+  // Generate a brand-new session id — invalidates any previous session
+  const newSessionId = crypto.randomBytes(32).toString("hex");
+
+  user.sessionId = newSessionId;
+  await user.save({ validateBeforeSave: false });
+
+  const token = user.generateToken();      // JWT now carries the new sessionId
   const days = Number(process.env.COOKIE_EXPIRING_DATE) || 7;
+
   return res
     .status(statusCode)
     .cookie("token", token, {

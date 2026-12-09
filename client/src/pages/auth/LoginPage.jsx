@@ -68,7 +68,7 @@ const LoginPage = () => {
       const dest =
         authUser.role === "Admin"
           ? "/admin"
-          : authUser.role === "Teacher"
+          : authUser.role === "Lecturer"
             ? "/lecturer"
             : "/student";
       navigate(dest);

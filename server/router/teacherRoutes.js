@@ -20,54 +20,54 @@ const router = express.Router();
 router.get(
   "/fetch-dashboard-stats",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   getTeacherDashboardStats,
 );
 
-router.get("/requests", isAuthenticated, isAuthorized("Teacher"), getRequests);
+router.get("/requests", isAuthenticated, isAuthorized("Lecturer"), getRequests);
 
 router.put(
   "/requests/:requestId/accept",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   acceptRequest,
 );
 
 router.put(
   "/requests/:requestId/reject",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   rejectRequest,
 );
 
 router.post(
   "/feedback/:projectId",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   addFeedback,
 );
 
 router.post(
   "/mark-complete/:projectId",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   markComplete,
 );
 
 router.get(
   "/assigned-students",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   getAssignedStudents,
 );
 
 router.get(
   "/download/:projectId/:fileId",
   isAuthenticated,
-  isAuthorized("Teacher"),
+  isAuthorized("Lecturer"),
   downloadFile,
 );
 
-router.get("/files", isAuthenticated, isAuthorized("Teacher"), getFiles);
+router.get("/files", isAuthenticated, isAuthorized("Lecturer"), getFiles);
 
 export default router;

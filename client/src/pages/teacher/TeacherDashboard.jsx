@@ -6,7 +6,7 @@ import { Users, Clock, CheckCircle, Loader, MoveDiagonal } from "lucide-react";
 const TeacherDashboard = () => {
   const dispatch = useDispatch();
 
-  const { dashboardStats, loading } = useSelector((state) => state.teacher);
+  const { dashboardStats, loading } = useSelector((state) => state.lecturer);
   const { authUser } = useSelector((state) => state.auth);
 
   useEffect(() => {

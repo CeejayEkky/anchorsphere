@@ -30,7 +30,7 @@ const ManageTeachers = () => {
 
   const dispatch = useDispatch();
   const lecturers = useMemo(() => {
-    return (users || []).filter((u) => u.role?.toLowerCase() === "teacher");
+    return (users || []).filter((u) => u.role?.toLowerCase() === "lecturer");
   }, [users]);
 
   const departments = useMemo(() => {
@@ -223,7 +223,7 @@ const ManageTeachers = () => {
                 <thead className="bg-slate-50">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
-                      Teacher Info
+                      Lecturer Info
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
                       Department

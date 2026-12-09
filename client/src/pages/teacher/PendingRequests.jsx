@@ -13,7 +13,7 @@ const PendingRequests = () => {
   const [loadingMap, setLoadingMap] = useState({});
   const dispatch = useDispatch();
 
-  const { list } = useSelector((state) => state.teacher);
+  const { list } = useSelector((state) => state.lecturer);
   const { authUser } = useSelector((state) => state.auth);
 
   useEffect(() => {

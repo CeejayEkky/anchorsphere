@@ -1,4 +1,5 @@
 import axios from "axios";
+import { toast } from "react-toastify";
 
 export const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1",
@@ -9,30 +10,34 @@ export const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
   (res) => res,
   (error) => {
-    // Expected: /auth/me returns 401 on cold start before login
-    const isMeCheck =
-      error.config?.url?.includes("/auth/me") &&
-      error.response?.status === 401;
-    if (isMeCheck) return Promise.reject(error); // <- silent
+    const status = error.response?.status;
+    const msg = error.response?.data?.message || "";
 
-    // Surface the real reason in dev
-    if (import.meta.env.DEV) {
-      if (!error.response) {
-        console.error(
-          "🌐 Network error — backend unreachable or CORS blocked:",
-          error.message,
-          "→ check backend is running + FRONTEND_URL matches:",
-          window.location.origin
-        );
-      } else {
-        console.error(
-          "🔴 API error:",
-          error.response.status,
-          error.response.data
-        );
+    // Detect "logged in from another device" FIRST — this overrides everything
+    const kickedOut =
+      status === 401 && msg.toLowerCase().includes("another device");
+
+    if (kickedOut) {
+      if (!window.location.pathname.startsWith("/login")) {
+        toast.info("You were logged out because your account was used on another device.");
       }
+      return Promise.reject(error);
     }
 
+    // THEN the expected /auth/me cold-start 401
+    const isMeCheck =
+      error.config?.url?.includes("/auth/me") && error.response?.status === 401;
+    if (isMeCheck) return Promise.reject(error);
+
+    // Generic 401
+    if (status === 401) {
+      const path = window.location.pathname;
+      const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"]
+        .some((p) => path.startsWith(p));
+      if (!isAuthPage) window.location.href = "/login";
+    }
+
+    // ... logging ...
     return Promise.reject(error);
   }
 );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Loader, Eye, EyeOff } from "lucide-react";
 import { resetPassword } from "../../store/slices/authSlice";
 
 const ResetPasswordPage = () => {
@@ -11,6 +11,9 @@ const ResetPasswordPage = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -24,10 +27,7 @@ const ResetPasswordPage = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
@@ -53,9 +53,7 @@ const ResetPasswordPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     try {
       await dispatch(
@@ -63,7 +61,7 @@ const ResetPasswordPage = () => {
           token,
           password: formData.password,
           confirmPassword: formData.confirmPassword,
-        }),
+        })
       ).unwrap();
       navigate("/login");
     } catch (error) {
@@ -78,7 +76,7 @@ const ResetPasswordPage = () => {
       <div className="max-w-md w-full">
         <div className="text-center mb-4">
           <div className="inline-flex items-center justify-center rounded-full mb-3">
-            <KeyRound className="w-8 gh-8 text-white" />
+            <KeyRound className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-slate-800">
             Reset Password
@@ -96,14 +94,29 @@ const ResetPasswordPage = () => {
 
             <div>
               <label className="label">New Password</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className={`input ${errors.password ? "input-error" : ""}`}
-                placeholder="Enter your new password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`input pr-10 ${errors.password ? "input-error" : ""}`}
+                  placeholder="Enter your new password"
+                  disabled={isUpdatingPassword}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
               {errors.password && (
                 <p className="text-sm text-red-600 mt-1">{errors.password}</p>
               )}
@@ -111,16 +124,33 @@ const ResetPasswordPage = () => {
 
             <div>
               <label className="label">Confirm Password</label>
-              <input
-                type="password"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                className={`input ${errors.confirmPassword ? "input-error" : ""}`}
-                placeholder="Confirm your new password"
-              />
+              <div className="relative">
+                <input
+                  type={showConfirm ? "text" : "password"}
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={`input pr-10 ${errors.confirmPassword ? "input-error" : ""}`}
+                  placeholder="Confirm your new password"
+                  disabled={isUpdatingPassword}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
+                  aria-label={showConfirm ? "Hide password" : "Show password"}
+                >
+                  {showConfirm ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
               {errors.confirmPassword && (
-                <p className="text-sm text-red-600">{errors.confirmPassword}</p>
+                <p className="text-sm text-red-600 mt-1">
+                  {errors.confirmPassword}
+                </p>
               )}
             </div>
 

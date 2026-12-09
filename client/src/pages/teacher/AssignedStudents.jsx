@@ -28,7 +28,7 @@ const AssignedStudents = () => {
     dispatch(getAssignedStudents());
   }, [dispatch]);
   const { assignedStudents, loading, error } = useSelector(
-    (state) => state.teacher,
+    (state) => state.lecturer,
   );
 
   const getStatusBadge = (status) => {

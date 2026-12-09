@@ -19,6 +19,6 @@ export const store = configureStore({
     project: projectReducer,
     request: requestReducer,
     student: studentReducer,
-    teacher: teacherReducer,
+    lecturer: teacherReducer,
   },
 });

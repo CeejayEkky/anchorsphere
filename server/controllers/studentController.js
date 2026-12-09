@@ -90,7 +90,7 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
 });
 
 export const getAvailableSupervisor = asyncHandler(async (req, res, next) => {
-  const supervisors = await User.find({ role: "Teacher" })
+  const supervisors = await User.find({ role: "Lecturer" })
     .select("name email department expertise")
     .lean();
 
@@ -135,7 +135,7 @@ export const reqSupervisor = asyncHandler(async (req, res, next) => {
   }
 
   const supervisor = await User.findById(teacherId);
-  if (!supervisor || supervisor.role !== "Teacher") {
+  if (!supervisor || supervisor.role !== "Lecturer") {
     return next(new ErrorHandler("Invalid supervisor selected.", 400));
   }
 
