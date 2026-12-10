@@ -141,9 +141,9 @@ export const rejectRequest = asyncHandler(async (req, res, next) => {
 
 export const getAssignedStudents = asyncHandler(async (req, res, next) => {
   const teacherId = req.user._id;
-  const students = (
-    await User.find({ supervisor: teacherId }).populate("project")
-  ).sort({ createdAt: -1 });
+  const students = await User.find({ supervisor: teacherId })
+    .populate("project")
+    .sort({ createdAt: -1 });
 
   const total = await User.countDocuments({ supervisor: teacherId });
 
@@ -163,7 +163,10 @@ export const markComplete = asyncHandler(async (req, res, next) => {
   const project = await projectService.getProjectById(projectId);
 
   if (!project) return next(new ErrorHandler("Project not found", 404));
-  if (!project.supervisor || project.supervisor._id.toString() !== teacherId.toString()) {
+  if (
+    !project.supervisor ||
+    project.supervisor._id.toString() !== teacherId.toString()
+  ) {
     return next(new ErrorHandler("Not authorized to mark complete", 403));
   }
   const updatedProject = await projectService.markComplete(projectId);
@@ -193,7 +196,10 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
   const project = await projectService.getProjectById(projectId);
 
   if (!project) return next(new ErrorHandler("Project not found", 404));
-  if (!project.supervisor || project.supervisor._id.toString() !== teacherId.toString()) {
+  if (
+    !project.supervisor ||
+    project.supervisor._id.toString() !== teacherId.toString()
+  ) {
     return next(new ErrorHandler("Not authorized to add feedback", 403));
   }
   if (!message || !title)
@@ -222,7 +228,7 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
     success: true,
     data: {
       project: updatedProject,
-      feedback: latestFeedback
+      feedback: latestFeedback,
     },
     message: "Feedback posted successfully",
   });
@@ -231,41 +237,40 @@ export const addFeedback = asyncHandler(async (req, res, next) => {
 export const getFiles = asyncHandler(async (req, res, next) => {
   const teacherId = req.user._id;
 
-  const projects = await projectService.getProjectsBySupervisor(teacherId)
+  const projects = await projectService.getProjectsBySupervisor(teacherId);
 
-  const allFiles = projects.flatMap((project) => project.files.map((file) => ({
-    ...file.toObject(),
-    projectId: project._id,
-    projectTitle: project.title,
-    studentName: project.student.name,
-    studentEmail: project.student.email
-  })))
+  const allFiles = projects.flatMap((project) =>
+    project.files.map((file) => ({
+      ...file.toObject(),
+      projectId: project._id,
+      projectTitle: project.title,
+      studentName: project.student.name,
+      studentEmail: project.student.email,
+    })),
+  );
 
   res.status(200).json({
     success: true,
     message: "File fetched",
     data: {
       files: allFiles,
-    }
-  })
-
-})
+    },
+  });
+});
 
 export const downloadFile = asyncHandler(async (req, res, next) => {
   const { projectId, fileId } = req.params;
-  const supervisorId = req.user._id
+  const supervisorId = req.user._id;
 
-  const project = await projectService.getProjectById(projectId)
-  if(!project) return next(new ErrorHandler("Project not found", 404))
-    
-  if(project.supervisor._id.toString() !== supervisorId.toString()) {
-    return next(
-      new ErrorHandler("Not authorized to download file", 403)
-    )
+  const project = await projectService.getProjectById(projectId);
+  if (!project) return next(new ErrorHandler("Project not found", 404));
+
+  if (project.supervisor._id.toString() !== supervisorId.toString()) {
+    return next(new ErrorHandler("Not authorized to download file", 403));
   }
-  
-  const file = project.files.id(fileId)
-  if(!file) return next(new ErrorHandler("File not found", 404))
 
-  fileService.streamDownload(file.fileUrl, res, file.originalName)
-})
+  const file = project.files.id(fileId);
+  if (!file) return next(new ErrorHandler("File not found", 404));
+
+  fileService.streamDownload(file.fileUrl, res, file.originalName);
+});

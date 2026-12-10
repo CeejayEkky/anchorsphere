@@ -410,7 +410,8 @@ const ProjectsPage = () => {
                 </div>
                 <div>
                   <label className="label">Description</label>
-                  <div className="input bg-slate-50">
+                  <div className="input w-full px-4 break-all py-3 border border-slate-300 rounded-lg outline-none resize-y"
+              style={{ minHeight: "160px" }}>
                     {currentProject?.description || "-"}
                   </div>
                 </div>

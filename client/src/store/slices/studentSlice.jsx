@@ -11,9 +11,9 @@ export const submitProjectProposal = createAsyncThunk(
       return res.data.data?.project || res.data.data || res.data;
     } catch (error) {
       toast.error(
-        error.response.data.message || "Failed to submit new proposal.",
+        error.response?.data?.message || "Failed to submit new proposal.",
       );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -25,8 +25,8 @@ export const fetchProject = createAsyncThunk(
       const res = await axiosInstance.get("/student/project");
       return res.data.data?.project;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to fetch project");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to fetch project");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -38,8 +38,8 @@ export const getSupervisor = createAsyncThunk(
       const res = await axiosInstance.get("/student/supervisor");
       return res.data.data?.supervisor;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to fetch supervisor");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to fetch supervisor");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -52,9 +52,9 @@ export const fetchAllSupervisors = createAsyncThunk(
       return res.data.data?.supervisors;
     } catch (error) {
       toast.error(
-        error.response.data.message || "Failed to fetch available supervisors",
+        error.response?.data?.message || "Failed to fetch available supervisors",
       );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -69,9 +69,9 @@ export const requestSupervisor = createAsyncThunk(
       return res.data.data?.request;
     } catch (error) {
       toast.error(
-        error.response.data.message || "Failed to request supervisor",
+        error.response?.data?.message || "Failed to request supervisor",
       );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -94,8 +94,8 @@ export const uploadFiles = createAsyncThunk(
       toast.success(res.data.message || "Files uploaded successfully");
       return res.data.data.project || res.data;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to upload files");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to upload files");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -108,10 +108,10 @@ export const fetchDashboardStats = createAsyncThunk(
       return res.data.data || res.data;
     } catch (error) {
       toast.error(
-        error.response.data.message ||
+        error.response?.data?.message ||
           "Failed to fetch student dashboard stats",
       );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );
@@ -123,8 +123,8 @@ export const getFeedback = createAsyncThunk(
       const res = await axiosInstance.get(`/student/feedback/${projectId}`);
       return res.data.data?.feedback || res.data.data || res.data;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to fetch feedback");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to fetch feedback");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
 );

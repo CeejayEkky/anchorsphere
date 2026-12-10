@@ -84,20 +84,6 @@ const App = () => {
     }
   }, [authUser, dispatch]);
 
-   useEffect(() => {
-    if (!authUser) return;
-
-    const checkSession = () => dispatch(getUser());
-    
-    window.addEventListener("focus", checkSession);
-    const interval = setInterval(checkSession, 30000);
-
-    return () => {
-      window.removeEventListener("focus", checkSession);
-      clearInterval(interval);
-    };
-  }, [authUser, dispatch]);
-
   return (
     <BrowserRouter>
       <Routes>
