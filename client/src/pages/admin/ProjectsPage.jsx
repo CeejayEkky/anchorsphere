@@ -5,7 +5,14 @@ import {
   // updateProject,
 } from "../../store/slices/projectSlice";
 import { toast } from "react-toastify";
-import { AlertTriangle, CheckCircle2, FileDown, Folder, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileDown,
+  Folder,
+  X,
+  Trash2,
+} from "lucide-react";
 import {
   approveProject,
   getProject,
@@ -410,8 +417,10 @@ const ProjectsPage = () => {
                 </div>
                 <div>
                   <label className="label">Description</label>
-                  <div className="input w-full px-4 break-all py-3 border border-slate-300 rounded-lg outline-none resize-y"
-              style={{ minHeight: "160px" }}>
+                  <div
+                    className="input w-full px-4 break-all py-3 border border-slate-300 rounded-lg outline-none resize-y"
+                    style={{ minHeight: "160px" }}
+                  >
                     {currentProject?.description || "-"}
                   </div>
                 </div>
@@ -510,9 +519,34 @@ const ProjectsPage = () => {
                             {f.projectTitle} - {f.studentName}
                           </div>
                         </div>
-                        <button onClick={() => handleDownloadFile(f)} className="btn-outline btn-small">
-                          Download
-                        </button>
+                        <div className="flex items-center gap-2 ml-3 shrink-0">
+                          <button
+                            onClick={() => handleDownloadFile(f)}
+                            className="btn-outline btn-small"
+                          >
+                            Download
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `Delete "${f.originalName}"? This cannot be undone.`,
+                                )
+                              ) {
+                                dispatch(
+                                  deleteProjectFile({
+                                    projectId: f.projectId,
+                                    fileId: f.fileId,
+                                  }),
+                                );
+                              }
+                            }}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Delete file"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     );
                   })}

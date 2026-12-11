@@ -53,6 +53,18 @@ export const deleteNotification = createAsyncThunk(
   },
 );
 
+export const deleteAllNotifications = createAsyncThunk(
+  "deleteAllNotifications",
+  async (_, thunkAPI) => {
+    try {
+      await axiosInstance.delete(`/notification/delete-all`);
+      return true;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
+    }
+  },
+);
+
 const notificationSlice = createSlice({
   name: "notification",
   initialState: {
@@ -64,7 +76,12 @@ const notificationSlice = createSlice({
     loading: false,
     error: null,
   },
-  reducers: {},
+  reducers: {
+    addLiveNotification: (state, action) => {
+      state.list = [action.payload, ...state.list];
+      state.unreadCount += 1;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(getNotifications.fulfilled, (state, action) => {
       state.list = action.payload?.notifications || action.payload || [];
@@ -104,7 +121,12 @@ const notificationSlice = createSlice({
         }
       }
     });
+    builder.addCase(deleteAllNotifications.fulfilled, (state) => {
+      state.list = [];
+      state.unreadCount = 0;
+    });
   },
 });
 
+export const { addLiveNotification } = notificationSlice.actions;
 export default notificationSlice.reducer;

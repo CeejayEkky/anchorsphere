@@ -1,14 +1,18 @@
 import express from "express";
-import {
-  downloadFile,
-} from "../controllers/projectController.js";
+import { deleteProjectFile, downloadFile } from "../controllers/projectController.js";
 import {
   isAuthenticated,
   isAuthorized,
 } from "../middlewares/authMiddleware.js";
 
-const router = express.Router()
+const router = express.Router();
 
-router.get("/:projectId/files/:fileId/download", isAuthenticated, downloadFile)
+router.get("/:projectId/files/:fileId/download", isAuthenticated, downloadFile);
+router.delete(
+  "/:projectId/files/:fileId",
+  isAuthenticated,
+  isAuthorized("Admin"),
+  deleteProjectFile,
+);
 
-export default router
+export default router;

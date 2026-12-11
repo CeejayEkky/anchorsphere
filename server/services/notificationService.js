@@ -1,4 +1,5 @@
 import { Notification } from "../models/notification.js";
+import { io, onlineUsers } from "../server.js";
 
 export const createNotification = async (data) => {
   const n = new Notification(data);
@@ -13,13 +14,21 @@ export const notifyUser = async (
   priority = "low"
 ) => {
   try {
-    return await createNotification({
-      user: userId,          // ← was userId (wrong field name)
+    const notification = await Notification.create({
+      user: userId,
       message,
       type,
       link,
       priority,
     });
+
+    const socketId = onlineUsers.get(userId.toString());
+    if (socketId) {
+      io.to(socketId).emit("newNotification", notification);
+    }
+
+    return notification;
+
   } catch (err) {
     // Never let a failed notification break the caller's flow
     console.error("notifyUser failed:", err.message);

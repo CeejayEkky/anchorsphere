@@ -92,3 +92,8 @@ export const deleteNotification = asyncHandler(async (req, res, next) => {
     message: "Notification deleted successfully",
   });
 });
+
+export const deleteAllNotifications = asyncHandler(async (req, res, next) => {
+  await Notification.deleteMany({ user: req.user._id });
+  res.status(200).json({ success: true, message: "All notifications cleared" });
+});

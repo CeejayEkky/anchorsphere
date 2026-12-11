@@ -40,6 +40,9 @@ import { getUser } from "./store/slices/authSlice";
 import { getAllUsers, getAllProjects } from "./store/slices/adminSlice"; // ← added getAllProjects
 import { fetchDashboardStats } from "./store/slices/studentSlice";
 
+import { addLiveNotification } from "./store/slices/notificationSlice";
+import { useSocket } from "./context/SocketContext";
+
 const ProtectedRoute = ({ children, allowedRoles }) => {
   // ← PascalCase
   const { authUser, isCheckingAuth } = useSelector((s) => s.auth);
@@ -67,6 +70,22 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 const App = () => {
   const { authUser, isCheckingAuth } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
+  const socket = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // Listen for live events
+    socket.on("newNotification", (notification) => {
+      // 1. Show a toast popup
+      toast.info(notification.message, { icon: "🔔" });
+      
+      // 2. Update Redux state so the bell icon count increases instantly
+      dispatch(addLiveNotification(notification));
+    });
+
+    return () => socket.off("newNotification");
+  }, [socket, dispatch]);
 
   // Add this inside App component, below your other useEffects
   useEffect(() => {

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDashboardStats } from "../../store/slices/studentSlice";
+import { deleteFeedback, fetchDashboardStats } from "../../store/slices/studentSlice";
 import { Link } from "react-router-dom";
-import { BellOff, MessageCircle, MessageCircleWarning } from "lucide-react";
+import { BellOff, MessageCircle, MessageCircleWarning, Trash2 } from "lucide-react";
 
 const StudentDashboard = () => {
   const dispatch = useDispatch();
@@ -17,7 +17,8 @@ const StudentDashboard = () => {
   const supervisorName = dashboardStats?.supervisorName || "N/A";
   const upcomingDeadlines = dashboardStats?.upcomingDeadlines || [];
   const topNotifications = dashboardStats?.topNotifications || [];
-  const feedbackList = dashboardStats?.feedbackNotifications?.slice(-2).reverse() || [];
+  const feedbackList =
+    dashboardStats?.feedbackNotifications?.slice(-2).reverse() || [];
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "N/A";
@@ -151,7 +152,7 @@ const StudentDashboard = () => {
                         ? "bg-yellow-100 text-yellow-800"
                         : project?.status === "rejected"
                           ? "bg-red-100 text-red-800"
-                            : project?.status === "completed"
+                          : project?.status === "completed"
                             ? "bg-blue-100 text-blue-800"
                             : "bg-gray-100 text-gray-800"
                   }`}
@@ -216,6 +217,35 @@ const StudentDashboard = () => {
                           - {supervisorName || "Supervisor"}
                         </p>
                       </div>
+
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center space-x-2">
+                          <MessageCircle className="w-5 h-5 text-blue-500" />
+                          <h3 className="font-medium text-slate-800">
+                            {fb.title || "Supervisor Feedback"}
+                          </h3>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <p className="text-xs text-slate-500">
+                            {formatDate(fb.createdAt)}
+                          </p>
+                          {/* ✅ ADD THIS TRASH BUTTON */}
+                          <button
+                            onClick={() =>
+                              dispatch(
+                                deleteFeedback({
+                                  projectId: project._id,
+                                  feedbackId: fb._id,
+                                }),
+                              )
+                            }
+                            className="text-slate-400 hover:text-red-600 transition-colors"
+                            title="Delete Feedback"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -250,7 +280,11 @@ const StudentDashboard = () => {
                           {formatDate(d.deadline)}
                         </p>
                       </div>
-                      <div className={`badge badge-pending capitalize font-bold`}>Upcoming</div>
+                      <div
+                        className={`badge badge-pending capitalize font-bold`}
+                      >
+                        Upcoming
+                      </div>
                     </div>
                   );
                 })}

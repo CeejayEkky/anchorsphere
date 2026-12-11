@@ -52,9 +52,9 @@ export const createTeacher = createAsyncThunk(
       // ✅ Fix the spelling mismatch between frontend 'expertise' and backend 'experties'
       const payload = {
         ...data,
-        experties: data.expertise || data.experties, 
+        experties: data.expertise || data.experties,
       };
-      
+
       const res = await axiosInstance.post("/admin/create-lecturer", payload);
       toast.success(res.data.message || "Lecturer created successfully!");
       return res.data.data.user;
@@ -62,7 +62,7 @@ export const createTeacher = createAsyncThunk(
       toast.error(error.response?.data?.message || "Failed to create lecturer");
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
-  }
+  },
 );
 
 export const updateTeacher = createAsyncThunk(
@@ -73,15 +73,18 @@ export const updateTeacher = createAsyncThunk(
         ...data,
         experties: data.expertise || data.experties,
       };
-      
-      const res = await axiosInstance.put(`/admin/update-lecturer/${id}`, payload);
+
+      const res = await axiosInstance.put(
+        `/admin/update-lecturer/${id}`,
+        payload,
+      );
       toast.success(res.data.message || "Lecturer updated successfully!");
       return res.data.data.user;
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update lecturer");
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
-  }
+  },
 );
 
 export const deleteTeacher = createAsyncThunk(
@@ -148,7 +151,9 @@ export const assignSupervisor = createAsyncThunk(
       toast.success(res.data.message);
       return res.data.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to assign supervisor");
+      toast.error(
+        error.response?.data?.message || "Failed to assign supervisor",
+      );
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
@@ -201,6 +206,22 @@ export const getProject = createAsyncThunk(
   },
 );
 
+export const deleteProjectFile = createAsyncThunk(
+  "deleteProjectFile",
+  async ({ projectId, fileId }, thunkAPI) => {
+    try {
+      const res = await axiosInstance.delete(
+        `/project/${projectId}/files/${fileId}`, // matches backend route
+      );
+      toast.success(res.data.message || "File deleted");
+      return { projectId, fileId };
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete file");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
+    }
+  },
+);
+
 const adminSlice = createSlice({
   name: "admin",
   initialState: {
@@ -236,11 +257,15 @@ const adminSlice = createSlice({
           state.users = state.users.filter((u) => u._id !== action.payload);
         }
       })
-      .addCase(createTeacher.pending, (state) => { state.loading = true; })
+      .addCase(createTeacher.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(createTeacher.fulfilled, (state, action) => {
         if (state.users) state.users.unshift(action.payload);
       })
-      .addCase(createTeacher.rejected, (state) => { state.loading = false; })
+      .addCase(createTeacher.rejected, (state) => {
+        state.loading = false;
+      })
       .addCase(updateTeacher.fulfilled, (state, action) => {
         if (state.users) {
           state.users = state.users.map((u) =>
@@ -275,6 +300,13 @@ const adminSlice = createSlice({
         state.projects = state.projects.map((p) =>
           p._id === projectId ? { ...p, status: "rejected" } : p,
         );
+      })
+      .addCase(deleteProjectFile.fulfilled, (state, action) => {
+        const { projectId, fileId } = action.payload;
+        const project = state.projects.find((p) => p._id === projectId);
+        if (project) {
+          project.files = project.files.filter((f) => f._id !== fileId);
+        }
       });
   },
 });

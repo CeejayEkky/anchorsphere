@@ -23,7 +23,9 @@ import {
 const NotificationsPage = () => {
   const dispatch = useDispatch();
   const notifications = useSelector((state) => state.notification.list || []);
-  const unreadCount = useSelector((state) => state.notification.unreadCount || 0);
+  const unreadCount = useSelector(
+    (state) => state.notification.unreadCount || 0,
+  );
 
   useEffect(() => {
     dispatch(getNotifications());
@@ -154,6 +156,17 @@ const NotificationsPage = () => {
                 Mark all as read ({unreadCount})
               </button>
             )}
+            {notifications.length > 0 && (
+              <button
+                className="btn-danger btn-small"
+                onClick={() => {
+                  if (window.confirm("Clear all notifications?"))
+                    dispatch(deleteAllNotifications());
+                }}
+              >
+                Clear All
+              </button>
+            )}
           </div>
         </div>
 
@@ -182,7 +195,7 @@ const NotificationsPage = () => {
             <div
               key={notification._id}
               className={`border border-slate-200 rounded-lg p-4 transition-all duration-200 ${getPriorityBorder(
-                notification.priority
+                notification.priority,
               )} ${
                 !notification.isRead
                   ? "bg-blue-50/40 border-blue-200"
@@ -216,8 +229,8 @@ const NotificationsPage = () => {
                           notification.priority === "high"
                             ? "bg-red-100 text-red-800"
                             : notification.priority === "medium"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : "bg-green-100 text-green-800"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : "bg-green-100 text-green-800"
                         }`}
                       >
                         {notification.priority}
@@ -235,12 +248,12 @@ const NotificationsPage = () => {
                         notification.type === "feedback"
                           ? "bg-blue-100 text-blue-800"
                           : notification.type === "deadline"
-                          ? "bg-red-100 text-red-800"
-                          : notification.type === "approval"
-                          ? "bg-green-100 text-green-800"
-                          : notification.type === "meeting"
-                          ? "bg-purple-100 text-purple-800"
-                          : "bg-gray-100 text-gray-800"
+                            ? "bg-red-100 text-red-800"
+                            : notification.type === "approval"
+                              ? "bg-green-100 text-green-800"
+                              : notification.type === "meeting"
+                                ? "bg-purple-100 text-purple-800"
+                                : "bg-gray-100 text-gray-800"
                       }`}
                     >
                       {notification.type}
@@ -257,7 +270,9 @@ const NotificationsPage = () => {
                       )}
                       <button
                         className="text-xs font-medium text-red-600 hover:text-red-700"
-                        onClick={() => deleteNotificationsHandler(notification._id)}
+                        onClick={() =>
+                          deleteNotificationsHandler(notification._id)
+                        }
                       >
                         Delete
                       </button>
