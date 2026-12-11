@@ -49,28 +49,39 @@ export const createTeacher = createAsyncThunk(
   "createTeacher",
   async (data, thunkAPI) => {
     try {
-      const res = await axiosInstance.post("/admin/create-lecturer", data);
+      // ✅ Fix the spelling mismatch between frontend 'expertise' and backend 'experties'
+      const payload = {
+        ...data,
+        experties: data.expertise || data.experties, 
+      };
+      
+      const res = await axiosInstance.post("/admin/create-lecturer", payload);
       toast.success(res.data.message || "Lecturer created successfully!");
       return res.data.data.user;
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to create lecturer");
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
-  },
+  }
 );
 
 export const updateTeacher = createAsyncThunk(
   "updateTeacher",
   async ({ id, data }, thunkAPI) => {
     try {
-      const res = await axiosInstance.put(`/admin/update-lecturer/${id}`, data);
+      const payload = {
+        ...data,
+        experties: data.expertise || data.experties,
+      };
+      
+      const res = await axiosInstance.put(`/admin/update-lecturer/${id}`, payload);
       toast.success(res.data.message || "Lecturer updated successfully!");
       return res.data.data.user;
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update lecturer");
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
-  },
+  }
 );
 
 export const deleteTeacher = createAsyncThunk(

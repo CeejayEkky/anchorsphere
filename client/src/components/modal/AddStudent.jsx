@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { X } from "lucide-react";
+import { X, Eye, EyeOff } from "lucide-react"; // ✅ Added Eye icons
 import { createStudent } from "../../store/slices/adminSlice";
 import { toggleStudentModal } from "../../store/slices/popupSlice";
 
@@ -19,6 +19,7 @@ const AddStudent = () => {
     name: "", email: "", department: "", password: "",
   });
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // ✅ Added state
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -68,19 +69,29 @@ const AddStudent = () => {
               type="email" required
               className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
               value={formData.email}
-              pattern=".+@student\.aul\.edu\.ng$"
-              title="Must be a @student.aul.edu.ng email"
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700">Password</label>
-            <input
-              type="password" required minLength={8}
-              className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"} 
+                required 
+                minLength={8}
+                className="input-field w-full p-1 border-b border-slate-600 focus:outline-none pr-10"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              />
+              {/* ✅ Added Eye Toggle */}
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center pr-2 text-slate-500 hover:text-slate-700"
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700">Department</label>

@@ -1,11 +1,27 @@
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchProject, getFeedback } from "../../store/slices/studentSlice";
-import { AlertTriangle, BadgeCheck, MessageCircle } from "lucide-react";
+import {
+  fetchProject,
+  getFeedback,
+  deleteFeedback,
+} from "../../store/slices/studentSlice";
+import { AlertTriangle, BadgeCheck, MessageCircle, Trash2 } from "lucide-react";
 
 const FeedbackPage = () => {
   const dispatch = useDispatch();
   const { project, feedback } = useSelector((state) => state.student);
+
+  const handleDelete = (feedbackId) => {
+    // Optional: Add a window.confirm() here if you want to be safe
+    if (window.confirm("Are you sure you want to delete this feedback?")) {
+      dispatch(
+        deleteFeedback({
+          projectId: project._id,
+          feedbackId,
+        }),
+      );
+    }
+  };
 
   useEffect(() => {
     dispatch(fetchProject());
@@ -95,45 +111,53 @@ const FeedbackPage = () => {
         </div>
 
         <div className="space-y-4">
-          {feedback && feedback.length > 0
-            ? feedback.map((f, i) => {
-                return (
-                  <div
-                    key={i}
-                    className="border border-slate-200 rounded-lg p-4 hover:shadow-sm transition-shadow"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="flex items-center space-x-2">
-                          {getFeedbackIcon(f.type)}
-                          <h3 className="font-medium text-slate-800">
-                            {f.title || "Feedback"}
-                          </h3>
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <p className="text-sm border-slate-600">
-                          {new Date(f.createdAt).toLocaleDateString()}
-                        </p>
-                        <p>{f.supervisorName || "Supervisor"}</p>
+          {feedback && feedback.length > 0 ? (
+            feedback.map((f, i) => {
+              return (
+                <div
+                  key={i}
+                  className="border border-slate-200 rounded-lg p-4 hover:shadow-sm transition-shadow"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="flex items-center space-x-2">
+                        {getFeedbackIcon(f.type)}
+                        <h3 className="font-medium text-slate-800">
+                          {f.title || "Feedback"}
+                        </h3>
                       </div>
                     </div>
 
-                    <div className="bg-slate-50 rounded-lg mb-3">
-                      <p className="text-slate-700 leading-relaxed">
-                        {f.message}
+                    <div className="text-right">
+                      <p className="text-sm border-slate-600">
+                        {new Date(f.createdAt).toLocaleDateString()}
                       </p>
+                      <p>{f.supervisorName || "Supervisor"}</p>
                     </div>
+
+                    <button
+                      onClick={() => handleDelete(f._id)}
+                      className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      title="Delete Feedback"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                );
-              })
-            : (
-              <div className="text-center py-8">
-                <MessageCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-500">No feedback received yet</p>
-              </div>
-            )}
+
+                  <div className="bg-slate-50 rounded-lg mb-3">
+                    <p className="text-slate-700 leading-relaxed">
+                      {f.message}
+                    </p>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center py-8">
+              <MessageCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <p className="text-slate-500">No feedback received yet</p>
+            </div>
+          )}
         </div>
       </div>
     </>

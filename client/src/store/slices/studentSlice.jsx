@@ -38,7 +38,9 @@ export const getSupervisor = createAsyncThunk(
       const res = await axiosInstance.get("/student/supervisor");
       return res.data.data?.supervisor;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to fetch supervisor");
+      toast.error(
+        error.response?.data?.message || "Failed to fetch supervisor",
+      );
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
   },
@@ -52,7 +54,8 @@ export const fetchAllSupervisors = createAsyncThunk(
       return res.data.data?.supervisors;
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to fetch available supervisors",
+        error.response?.data?.message ||
+          "Failed to fetch available supervisors",
       );
       return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
@@ -147,6 +150,22 @@ export const downloadFile = createAsyncThunk(
   },
 );
 
+export const deleteFeedback = createAsyncThunk(
+  "student/deleteFeedback",
+  async ({ projectId, feedbackId }, thunkAPI) => {
+    try {
+      const res = await axiosInstance.delete(
+        `/student/feedback/${projectId}/${feedbackId}`,
+      );
+      toast.success(res.data.message || "Feedback deleted");
+      return feedbackId; // We return the ID so the reducer can remove it
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete feedback");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
+    }
+  },
+);
+
 const studentSlice = createSlice({
   name: "student",
   initialState: {
@@ -166,7 +185,7 @@ const studentSlice = createSlice({
     });
     builder.addCase(fetchProject.fulfilled, (state, action) => {
       state.project = action.payload?.project || action.payload || null;
-      state.files = action.payload?.files || []
+      state.files = action.payload?.files || [];
     });
     builder.addCase(getSupervisor.fulfilled, (state, action) => {
       state.supervisor = action.payload?.supervisor || action.payload || null;
@@ -183,6 +202,13 @@ const studentSlice = createSlice({
     });
     builder.addCase(fetchDashboardStats.fulfilled, (state, action) => {
       state.dashboardStats = action.payload || [];
+    });
+    builder.addCase(deleteFeedback.fulfilled, (state, action) => {
+      if (state.project && state.project.feedback) {
+        state.project.feedback = state.project.feedback.filter(
+          (f) => f._id !== action.payload,
+        );
+      }
     });
   },
 });

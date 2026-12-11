@@ -258,3 +258,34 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
 
   fileService.streamDownload(file.fileUrl, res, file.originalName);
 });
+
+export const deleteFeedback = asyncHandler(async (req, res, next) => {
+  const { projectId, feedbackId } = req.params;
+  const studentId = req.user._id;
+
+  const project = await projectService.getProjectById(projectId);
+
+  if (!project || project.student._id.toString() !== studentId.toString()) {
+    return next(
+      new ErrorHandler("Not authorized to delete feedback from this project", 403)
+    );
+  }
+
+  // Find the feedback index
+  const feedbackIndex = project.feedback.findIndex(
+    (f) => f._id.toString() === feedbackId
+  );
+
+  if (feedbackIndex === -1) {
+    return next(new ErrorHandler("Feedback not found", 404));
+  }
+
+  // Remove it and save
+  project.feedback.splice(feedbackIndex, 1);
+  await project.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Feedback deleted successfully",
+  });
+});

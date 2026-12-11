@@ -323,8 +323,7 @@ const SupervisorPage = () => {
                       required
                       value={requestMessage}
                       onChange={(e) => setRequestMessage(e.target.value)}
-                      placeholder="Introduce yourself and explain why you'd 
-                      like this professor to supervise your project..."
+                      placeholder="Introduce yourself and explain why you'd like this professor to supervise your project..."
                     ></textarea>
                   </div>
 

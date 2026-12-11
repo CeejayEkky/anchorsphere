@@ -5,6 +5,7 @@ import {
   isAuthorized,
 } from "../middlewares/authMiddleware.js";
 import {
+  deleteFeedback,
   downloadFile,
   getAvailableSupervisor,
   getDashboardStats,
@@ -82,6 +83,13 @@ router.get(
   isAuthenticated,
   isAuthorized("Student"),
   downloadFile,
+);
+
+router.delete(
+  "/feedback/:projectId/:feedbackId",
+  isAuthenticated,
+  isAuthorized("Student"),
+  deleteFeedback
 );
 
 export default router;
