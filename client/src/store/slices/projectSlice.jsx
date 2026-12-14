@@ -38,7 +38,7 @@ const projectSlice = createSlice({
   name: "project",
   initialState: { projects: [], selected: null },
   reducers: {},
-  extraReducers: () => {
+  extraReducers: (builder) => {
     builder.addCase(deleteProjectFile.fulfilled, (state, action) => {
       const { projectId, fileId } = action.payload;
       const project = state.projects.find((p) => p._id === projectId);
