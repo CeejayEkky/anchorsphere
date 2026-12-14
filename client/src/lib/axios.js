@@ -2,7 +2,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 export const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "https://anchorsphere-bd.onrender.com/api/v1",
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
   timeout: 15000,
 });
