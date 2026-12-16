@@ -5,6 +5,8 @@ import { toast } from "react-toastify";
 export const login = createAsyncThunk("auth/login", async (data, thunkAPI) => {
   try {
     const res = await axiosInstance.post("/auth/login", data);
+
+    if (res.data.token) localStorage.setItem("authToken", res.data.token);
     toast.success(res.data.message || "Logged in");
     return res.data.user;
   } catch (error) {
@@ -19,6 +21,9 @@ export const register = createAsyncThunk(
   async (data, thunkAPI) => {
     try {
       const res = await axiosInstance.post("/auth/register", data);
+
+      if (res.data.token) localStorage.setItem("authToken", res.data.token);
+
       toast.success(res.data.message || "Registered successfully");
       return res.data.user;
     } catch (error) {
@@ -57,6 +62,9 @@ export const resetPassword = createAsyncThunk(
         password,
         confirmPassword,
       });
+
+      if (res.data.token) localStorage.setItem("authToken", res.data.token);
+
       toast.success(res.data.message || "Password reset");
       return res.data.user;
     } catch (error) {
@@ -81,6 +89,8 @@ export const getUser = createAsyncThunk("auth/me", async (_, thunkAPI) => {
 export const logout = createAsyncThunk("auth/logout", async (_, thunkAPI) => {
   try {
     await axiosInstance.get("/auth/logout");
+    localStorage.removeItem("authToken"); // ← clear it
+
     return null;
   } catch (error) {
     const msg = error.response?.data?.message || "Failed to logout";

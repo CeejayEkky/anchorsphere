@@ -61,11 +61,5 @@ export const generateToken = async (user, statusCode, message, res) => {
 
   return res
     .status(statusCode)
-    .cookie("token", token, {
-      expires: new Date(Date.now() + days * 24 * 60 * 60 * 1000),
-      httpOnly: true,
-      sameSite: "none",
-      secure: true,
-    })
     .json({ success: true, user, message, token });
 };
