@@ -10,7 +10,14 @@ export const login = createAsyncThunk("auth/login", async (data, thunkAPI) => {
     toast.success(res.data.message || "Logged in");
     return res.data.user;
   } catch (error) {
-    const msg = error.response?.data?.message || "Login failed";
+    const msg =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      (error.response
+        ? `Server error (${error.response.status})`
+        : error.code === "ECONNABORTED"
+          ? "Request timed out — server is waking up, try again in a moment"
+          : "Cannot reach server — check your connection");
     toast.error(msg);
     return thunkAPI.rejectWithValue(msg);
   }
