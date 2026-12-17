@@ -54,6 +54,7 @@ const TeacherFiles = () => {
     } else if (["jpeg", "jpg", "png", "avif", "webp", "gif"].includes(type)) {
       category = "image";
     }
+    console.log("FILE SIZE DEBUG:", f.originalName, f.size, typeof f.size);
     return {
       id: f._id,
       name: f.originalName,
