@@ -91,7 +91,7 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
 
 export const getAvailableSupervisor = asyncHandler(async (req, res, next) => {
   const supervisors = await User.find({ role: "Lecturer" })
-    .select("name email department expertise")
+    .select("name email department experties maxStudents assignedStudents")
     .lean();
 
   res.status(200).json({
@@ -105,7 +105,7 @@ export const getSupervisor = asyncHandler(async (req, res, next) => {
   const studentId = req.user._id;
   const student = await User.findById(studentId).populate(
     "supervisor",
-    "name email department expertise",
+    "name email department experties",
   );
 
   if (!student.supervisor) {
