@@ -28,8 +28,7 @@ const TeacherFiles = () => {
 
   const deriveTypeFormatName = (name) => {
     if (!name) return "Other";
-    const parts = name.split("-");
-    return (parts[parts.length - 1] || "").toLowerCase();
+    return name.split(".").pop().toLowerCase();
   };
 
   const normalizeFile = (f) => {
@@ -104,17 +103,16 @@ const TeacherFiles = () => {
         projectId: file.projectId,
         fileId: file.id,
       }),
-    ).then((res) => {
-      const { blob } = res.payload;
-      const url = window.URL.createObjectURL(new Blob([blob]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", file.name || "download");
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    });
+    );
+    if (!res.payload?.blob) return;
+    const url = window.URL.createObjectURL(new Blob([res.payload.blob]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", file.name || "download");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
   };
 
   const fileStats = [
@@ -236,7 +234,7 @@ const TeacherFiles = () => {
 
         {viewMode === "grid" ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredFiles.map((file) => {
+            {filteredFiles.map((file) => (
               <div key={file.id} className="card">
                 <div className="flex flex-col items-center text-center">
                   <div className="mb-3">{getFileIcon(file.type)}</div>
@@ -263,8 +261,8 @@ const TeacherFiles = () => {
                     </button>
                   </div>
                 </div>
-              </div>;
-            })}
+              </div>
+            ))}
           </div>
         ) : (
           <div className="card overflow-x-auto">
@@ -273,7 +271,9 @@ const TeacherFiles = () => {
                 <tr>
                   {tableHeadData.map((t) => {
                     return (
-                      <th className="py-3 px-4 text-left font-semibold">{t}</th>
+                      <th key={t} className="py-3 px-4 text-left font-semibold">
+                        {t}
+                      </th>
                     );
                   })}
                 </tr>
