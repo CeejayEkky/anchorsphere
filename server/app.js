@@ -49,6 +49,9 @@ app.use("/api/v1/project", projectRouter)
 app.use("/api/v1/deadline", deadlineRouter)
 app.use("/api/v1/lecturer", teacherRouter)
 
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 app.use(errorMiddleware);
 
 export default app;
