@@ -32,34 +32,31 @@ const TeacherFiles = () => {
   };
 
   const formatSize = (bytes) => {
-    if (!bytes || isNaN(bytes)) return "-";
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    const n = Number(bytes);
+    if (!n || isNaN(n)) return "-";
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
   };
 
   const normalizeFile = (f) => {
     const type = deriveTypeFormatName(f.originalName) || f.fileType || "other";
-
     let category = "other";
 
-    if (["pdf", "doc", "docx", "txt"].includes(type)) {
-      category = "report";
-    } else if (["ppt", "pptx"].includes(type)) {
-      category = "presentation";
-    } else if (
+    if (["pdf", "doc", "docx", "txt"].includes(type)) category = "report";
+    else if (["ppt", "pptx"].includes(type)) category = "presentation";
+    else if (
       ["zip", "rar", "7z", "js", "ts", "html", "css", "json"].includes(type)
-    ) {
+    )
       category = "code";
-    } else if (["jpeg", "jpg", "png", "avif", "webp", "gif"].includes(type)) {
+    else if (["jpeg", "jpg", "png", "avif", "webp", "gif"].includes(type))
       category = "image";
-    }
-    console.log("FILE SIZE DEBUG:", f.originalName, f.size, typeof f.size);
+
     return {
       id: f._id,
       name: f.originalName,
       type: type.toUpperCase(),
-      size: formatSize(f.size),
+      size: formatSize(f.size), // 👈 this must be the helper, not f.size
       student: f.studentName || "-",
       uploadDate: f.uploadedAt || f.createdAt || new Date().toISOString(),
       category,
