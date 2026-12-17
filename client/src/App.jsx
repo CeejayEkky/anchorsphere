@@ -93,7 +93,7 @@ const App = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (!authUser) return;
+    if (!authUser || isCheckingAuth) return;
     if (authUser.role === "Admin") {
       dispatch(getAllUsers());
       dispatch(getAllProjects());
@@ -101,7 +101,7 @@ const App = () => {
     if (authUser.role === "Student") {
       dispatch(fetchDashboardStats());
     }
-  }, [authUser, dispatch]);
+  }, [authUser, isCheckingAuth, dispatch]);
 
   return (
     <BrowserRouter>
