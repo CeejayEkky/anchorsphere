@@ -27,6 +27,7 @@ export const addFilesToProject = async (projectId, files) => {
     fileType: f.mimetype,
     fileUrl: f.path,
     originalName: f.originalname,
+    size: f.size,
     uploadedAt: new Date(),
   }));
   project.files.push(...metadata);
