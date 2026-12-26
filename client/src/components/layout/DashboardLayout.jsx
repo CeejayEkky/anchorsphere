@@ -21,7 +21,7 @@ const DashboardLayout = ({ userRole }) => {
     <div className="min-h-screen bg-slate-50 pt-16">
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-      <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} userRole={userRole} />
+      <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} userRole={userRole} userLevel={userLevel} />
 
       <main
         className={`transition-all duration-300 ${

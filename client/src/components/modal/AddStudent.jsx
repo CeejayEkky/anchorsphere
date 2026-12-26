@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { X, Eye, EyeOff } from "lucide-react"; // ✅ Added Eye icons
-import { createStudent } from "../../store/slices/adminSlice";
+import { X, Eye, EyeOff } from "lucide-react";
+import { createStudent, getAllUsers } from "../../store/slices/adminSlice";
 import { toggleStudentModal } from "../../store/slices/popupSlice";
 
 const DEPARTMENTS = [
@@ -13,20 +13,42 @@ const DEPARTMENTS = [
 
 const AddStudent = () => {
   const dispatch = useDispatch();
-  const { loading } = useSelector((state) => state.admin);
+  const { users } = useSelector((s) => s.admin);
 
   const [formData, setFormData] = useState({
     name: "", email: "", department: "", password: "",
+    level: "Postgraduate", supervisor: "",
   });
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false); // ✅ Added state
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (!users?.length) dispatch(getAllUsers());
+  }, [dispatch, users?.length]);
+
+  const lecturers = (users || []).filter((u) => u.role?.toLowerCase() === "lecturer");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (formData.level === "Undergraduate" && !formData.supervisor) {
+      setError("Please select a supervisor for the undergraduate student.");
+      return;
+    }
+
+    const payload = {
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+      department: formData.department,
+      level: formData.level,
+    };
+    if (formData.level === "Undergraduate") payload.supervisor = formData.supervisor;
+
     try {
-      await dispatch(createStudent(formData)).unwrap();
-      setFormData({ name: "", email: "", department: "", password: "" });
+      await dispatch(createStudent(payload)).unwrap();
+      setFormData({ name: "", email: "", department: "", password: "", level: "Postgraduate", supervisor: "" });
       dispatch(toggleStudentModal());
     } catch (err) {
       setError(err || "Failed to create student");
@@ -76,17 +98,15 @@ const AddStudent = () => {
             <label className="block text-sm font-medium text-slate-700">Password</label>
             <div className="relative">
               <input
-                type={showPassword ? "text" : "password"} 
-                required 
-                minLength={8}
+                type={showPassword ? "text" : "password"}
+                required minLength={8}
                 className="input-field w-full p-1 border-b border-slate-600 focus:outline-none pr-10"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               />
-              {/* ✅ Added Eye Toggle */}
               <button
                 type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
+                onClick={() => setShowPassword((p) => !p)}
                 className="absolute inset-y-0 right-0 flex items-center pr-2 text-slate-500 hover:text-slate-700"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -102,23 +122,49 @@ const AddStudent = () => {
               onChange={(e) => setFormData({ ...formData, department: e.target.value })}
             >
               <option value="" disabled>Select department</option>
-              {DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
+              {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">Level</label>
+            <select
+              required
+              className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
+              value={formData.level}
+              onChange={(e) => setFormData({ ...formData, level: e.target.value, supervisor: "" })}
+            >
+              <option value="Postgraduate">Postgraduate</option>
+              <option value="Undergraduate">Undergraduate</option>
+            </select>
+          </div>
+
+          {formData.level === "Undergraduate" && (
+            <div>
+              <label className="block text-sm font-medium text-slate-700">Assign Supervisor</label>
+              <select
+                required
+                className="input-field w-full p-1 border-b border-slate-600 focus:outline-none"
+                value={formData.supervisor}
+                onChange={(e) => setFormData({ ...formData, supervisor: e.target.value })}
+              >
+                <option value="" disabled>Select supervisor</option>
+                {lecturers.map((t) => (
+                  <option key={t._id} value={t._id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="flex justify-end space-x-3 pt-4">
             <button
               type="button"
               onClick={() => dispatch(toggleStudentModal())}
               className="btn-danger"
-              disabled={loading}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? "Adding..." : "Add Student"}
+            <button type="submit" className="btn-primary">
+              Add Student
             </button>
           </div>
         </form>

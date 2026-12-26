@@ -2,61 +2,83 @@ import { asyncHandler } from "../middlewares/asyncHandle.js";
 import ErrorHandler from "../middlewares/error.js";
 import { User } from "../models/user.js";
 import { generateForgetPasswordEmailTemplate } from "../utils/emailTemplates.js";
-// import { generateToken } from "../utils/generateToken.js";
 import crypto from "crypto";
 import { generateToken } from "../services/userServices.js";
 import { sendEmail } from "../services/emailService.js";
 
 export const regUser = asyncHandler(async (req, res, next) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password, role, level } = req.body;
 
   if (!name || !email || !password || !role) {
     return next(new ErrorHandler("Please provide all required fields", 400));
   }
-  if (!["Student", "Lecturer"].includes(role)) {        // ← block Admin self-register
+  if (!["Student", "Lecturer"].includes(role)) {
     return next(new ErrorHandler("Invalid role", 400));
   }
-  let user = await User.findOne({ email });
 
-  if (user) {
-    return next(new ErrorHandler("User already exists", 400));
+  // Only students have a level
+  let resolvedLevel;
+  if (role === "Student") {
+    if (!["Undergraduate", "Postgraduate"].includes(level)) {
+      return next(
+        new ErrorHandler(
+          "Please select a level (Undergraduate or Postgraduate)",
+          400,
+        ),
+      );
+    }
+    resolvedLevel = level;
   }
-  user = new User({ name, email, password, role });
+
+  let user = await User.findOne({ email });
+  if (user) return next(new ErrorHandler("User already exists", 400));
+
+  user = new User({
+    name,
+    email,
+    password,
+    role,
+    ...(resolvedLevel && { level: resolvedLevel }),
+  });
   await user.save();
 
   await generateToken(user, 201, "User registered successfully", res);
 });
 
 export const loginUser = asyncHandler(async (req, res, next) => {
-  const { email, password, role } = req.body;
+  const { email, password, role, level } = req.body;
 
   if (!email || !password || !role) {
     return next(new ErrorHandler("Please provide all required fields", 400));
   }
-  const user = await User.findOne({ email, role }).select("+password");
+
+  // Match on level too (only for students)
+  const query = { email, role };
+  if (role === "Student" && level) query.level = level;
+
+  const user = await User.findOne(query).select("+password");
   if (!user) {
-    return next(new ErrorHandler("Invalid email, password or role", 401));
+    return next(
+      new ErrorHandler("Invalid email, password, role or level", 401),
+    );
   }
   const isPasswordMatched = await user.comparePassword(password);
   if (!isPasswordMatched) {
-    return next(new ErrorHandler("Invalid email, password or role", 401));
+    return next(
+      new ErrorHandler("Invalid email, password, role or level", 401),
+    );
   }
   await generateToken(user, 200, "User logged in successfully", res);
 });
 
 export const getUser = asyncHandler(async (req, res, next) => {
-  const user = req.user;
-  res.status(200).json({
-    success: true,
-    user,
-  });
+  res.status(200).json({ success: true, user: req.user });
 });
 
 export const logout = asyncHandler(async (req, res, next) => {
   if (req.user?._id) {
     await User.findByIdAndUpdate(req.user._id, { sessionId: null });
   }
-
   res
     .status(200)
     .cookie("token", "", {
@@ -65,17 +87,13 @@ export const logout = asyncHandler(async (req, res, next) => {
       sameSite: "none",
       secure: true,
     })
-    .json({
-      success: true,
-      message: "Logged out successfully",
-    });
+    .json({ success: true, message: "Logged out successfully" });
 });
 
 export const forgotPassword = asyncHandler(async (req, res, next) => {
   const user = await User.findOne({ email: req.body.email });
-  if (!user) {
+  if (!user)
     return next(new ErrorHandler("User not found with this email.", 404));
-  }
 
   const resetToken = user.getResetPasswordToken();
   await user.save({ validateBeforeSave: false });
@@ -108,33 +126,34 @@ export const resetPassword = asyncHandler(async (req, res, next) => {
     .update(token)
     .digest("hex");
 
-    const user = await User.findOne({
-      resetPasswordToken,
-      resetPasswordExpire: { $gt: Date.now() },
-    });
+  const user = await User.findOne({
+    resetPasswordToken,
+    resetPasswordExpire: { $gt: Date.now() },
+  });
 
-    if (!user) {
-      return next(
-        new ErrorHandler(
-          "Reset password token is invalid or has expired.",
-          400
-        )
-      );
-    }
-    if (!req.body.password || !req.body.confirmPassword) {
-      return next(
-        new ErrorHandler("Please provide both password and confirm password.", 400)
-      );
-    }
-    if (req.body.password !== req.body.confirmPassword) {
-      return next(new ErrorHandler("Password and confirm password do not match.", 400));
-    }
+  if (!user) {
+    return next(
+      new ErrorHandler("Reset password token is invalid or has expired.", 400),
+    );
+  }
+  if (!req.body.password || !req.body.confirmPassword) {
+    return next(
+      new ErrorHandler(
+        "Please provide both password and confirm password.",
+        400,
+      ),
+    );
+  }
+  if (req.body.password !== req.body.confirmPassword) {
+    return next(
+      new ErrorHandler("Password and confirm password do not match.", 400),
+    );
+  }
 
-    user.password = req.body.password;
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpire = undefined;
+  user.password = req.body.password;
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpire = undefined;
 
-    await user.save();
-
-    await generateToken(user, 200, "Password reset successfully", res);
+  await user.save();
+  await generateToken(user, 200, "Password reset successfully", res);
 });

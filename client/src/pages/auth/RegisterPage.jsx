@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { BookOpen, Loader, Eye, EyeOff } from "lucide-react";
+import { Loader, Eye, EyeOff } from "lucide-react";
 import { register } from "../../store/slices/authSlice";
 import ar from "../../assets/logzz.jpeg";
 
@@ -37,6 +37,7 @@ const RegisterPage = () => {
     password: "",
     confirmPassword: "",
     role: "Student",
+    level: "Postgraduate",
     department: "",
   });
 
@@ -50,18 +51,20 @@ const RegisterPage = () => {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  useEffect(() => {
+    setErrors((prev) => ({ ...prev, email: "" }));
+  }, [formData.role]);
+
   const validateForm = () => {
     const newErrors = {};
-
     if (!formData.name.trim()) newErrors.name = "Full name is required";
     else if (formData.name.trim().length < 2)
       newErrors.name = "Name is too short";
 
-    if (!formData.email) {
-      newErrors.email = "Email is required";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    if (!formData.email) newErrors.email = "Email is required";
+    else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Email is invalid";
-    } else {
+    else {
       const expected = ROLE_DOMAINS[formData.role];
       if (expected && !formData.email.toLowerCase().endsWith(expected)) {
         newErrors.email = `Email must end with ${expected}`;
@@ -88,17 +91,17 @@ const RegisterPage = () => {
     e.preventDefault();
     if (!validateForm()) return;
 
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      password: formData.password,
+      role: formData.role,
+      department: formData.department,
+    };
+    if (formData.role === "Student") payload.level = formData.level;
+
     try {
-      await dispatch(
-        register({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          password: formData.password,
-          role: formData.role,
-          department: formData.department,
-        }),
-      ).unwrap();
-      // authUser is set by slice; effect below handles redirect.
+      await dispatch(register(payload)).unwrap();
     } catch (err) {
       setErrors({ general: err || "Registration failed. Please try again." });
     }
@@ -115,10 +118,6 @@ const RegisterPage = () => {
       navigate(dest, { replace: true });
     }
   }, [authUser, navigate]);
-
-  useEffect(() => {
-    setErrors((prev) => ({ ...prev, email: "" }));
-  }, [formData.role]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-8">
@@ -188,9 +187,24 @@ const RegisterPage = () => {
               >
                 <option value="Student">Student</option>
                 <option value="Lecturer">Lecturer</option>
-                {/* Admin removed — self-registration forbidden */}
               </select>
             </div>
+
+            {formData.role === "Student" && (
+              <div>
+                <label className="label">Level</label>
+                <select
+                  name="level"
+                  value={formData.level}
+                  onChange={handleChange}
+                  className="input"
+                  disabled={isSigningUp}
+                >
+                  <option value="Postgraduate">Postgraduate</option>
+                  <option value="Undergraduate">Undergraduate</option>
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="label">Department</label>
@@ -231,7 +245,6 @@ const RegisterPage = () => {
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -261,7 +274,6 @@ const RegisterPage = () => {
                   type="button"
                   onClick={() => setShowConfirm((p) => !p)}
                   className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
-                  aria-label={showConfirm ? "Hide password" : "Show password"}
                 >
                   {showConfirm ? (
                     <EyeOff className="h-5 w-5" />
@@ -291,19 +303,19 @@ const RegisterPage = () => {
                 "Create Account"
               )}
             </button>
-          </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-600">
-              Already have an account?{" "}
-              <Link
-                to="/login"
-                className="text-violet-600 hover:text-violet-500 font-medium"
-              >
-                Sign in
-              </Link>
-            </p>
-          </div>
+            <div className="text-center pt-2">
+              <p className="text-sm text-slate-600">
+                Already have an account?{" "}
+                <Link
+                  to="/login"
+                  className="text-violet-600 hover:text-violet-500 font-medium"
+                >
+                  Sign in
+                </Link>
+              </p>
+            </div>
+          </form>
         </div>
       </div>
     </div>

@@ -1,51 +1,40 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { Loader, Eye, EyeOff } from "lucide-react";
 import { login } from "../../store/slices/authSlice";
-import { BookOpen, Loader, Eye, EyeOff } from "lucide-react";
 import ar from "../../assets/logzz.jpeg";
 
 const LoginPage = () => {
   const dispatch = useDispatch();
-  const { isLoggingIn, authUser } = useSelector((state) => state.auth);
+  const { isLoggingIn, authUser } = useSelector((s) => s.auth);
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     role: "Student",
+    level: "Postgraduate",
   });
 
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-
-    if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
-    }
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const validateForm = () => {
     const newErrors = {};
-
-    if (!formData.email) {
-      newErrors.email = "Email is required";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    if (!formData.email) newErrors.email = "Email is required";
+    else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Email is invalid";
-    }
 
-    if (!formData.password) {
-      newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
+    if (!formData.password) newErrors.password = "Password is required";
+    else if (formData.password.length < 8)
       newErrors.password = "Password must be at least 8 characters";
-    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -54,13 +43,15 @@ const LoginPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-    dispatch(
-      login({
-        email: formData.email,
-        password: formData.password,
-        role: formData.role,
-      }),
-    );
+
+    const payload = {
+      email: formData.email,
+      password: formData.password,
+      role: formData.role,
+    };
+    if (formData.role === "Student") payload.level = formData.level;
+
+    dispatch(login(payload));
   };
 
   useEffect(() => {
@@ -71,7 +62,7 @@ const LoginPage = () => {
           : authUser.role === "Lecturer"
             ? "/lecturer"
             : "/student";
-      navigate(dest);
+      navigate(dest, { replace: true });
     }
   }, [authUser, navigate]);
 
@@ -80,7 +71,7 @@ const LoginPage = () => {
       <div className="max-w-md w-full">
         <div className="text-center mb-4">
           <div className="inline-flex items-center justify-center rounded-full mb-3">
-            <img src={ar} className="w-20 h-20" />
+            <img src={ar} className="w-20 h-20" alt="AnchorSphere" />
           </div>
           <h1 className="text-2xl font-bold text-slate-800">
             Anchor University <br /> Project Management System
@@ -110,6 +101,21 @@ const LoginPage = () => {
               </select>
             </div>
 
+            {formData.role === "Student" && (
+              <div>
+                <label className="label">Level</label>
+                <select
+                  name="level"
+                  value={formData.level}
+                  onChange={handleChange}
+                  className="input"
+                >
+                  <option value="Postgraduate">Postgraduate</option>
+                  <option value="Undergraduate">Undergraduate</option>
+                </select>
+              </div>
+            )}
+
             <div>
               <label className="label">Email Address</label>
               <input
@@ -138,7 +144,7 @@ const LoginPage = () => {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
+                  onClick={() => setShowPassword((p) => !p)}
                   className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
@@ -156,23 +162,11 @@ const LoginPage = () => {
 
             <div className="text-right">
               <Link
-                to={"/forgot-password"}
+                to="/forgot-password"
                 className="text-sm text-purple-600 hover:text-purple-500"
               >
                 Forgot your password?
               </Link>
-            </div>
-
-            <div className="text-center pt-2">
-              <p className="text-sm text-slate-600">
-                Don't have an account?{" "}
-                <Link
-                  to="/register"
-                  className="text-violet-600 hover:text-violet-500 font-medium"
-                >
-                  Create one
-                </Link>
-              </p>
             </div>
 
             <button
@@ -189,6 +183,18 @@ const LoginPage = () => {
                 "Sign In"
               )}
             </button>
+
+            <div className="text-center pt-2">
+              <p className="text-sm text-slate-600">
+                Don't have an account?{" "}
+                <Link
+                  to="/register"
+                  className="text-violet-600 hover:text-violet-500 font-medium"
+                >
+                  Create one
+                </Link>
+              </p>
+            </div>
           </form>
         </div>
       </div>

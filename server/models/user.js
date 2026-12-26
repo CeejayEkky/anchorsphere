@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema(
       default: "Student",
       enum: ["Student", "Lecturer", "Admin"],
     },
+    level: {
+      type: String,
+      enum: ["Undergraduate", "Postgraduate"],
+      default: "Undergraduate",
+    },
     resetPasswordToken: String,
     resetPasswordExpire: Date,
     sessionId: {
@@ -69,9 +74,13 @@ userSchema.pre("save", async function () {
 });
 
 userSchema.methods.generateToken = function () {
-  return jwt.sign({ id: this._id, sessionId: this.sessionId }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRE || "7d", // ← fixed env var
-  });
+  return jwt.sign(
+    { id: this._id, sessionId: this.sessionId },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.JWT_EXPIRE || "7d", // ← fixed env var
+    },
+  );
 };
 
 userSchema.methods.comparePassword = async function (enteredPassword) {

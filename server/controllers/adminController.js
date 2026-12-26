@@ -8,9 +8,12 @@ import * as projectService from "../services/projectService.js";
 import * as notificationService from "../services/notificationService.js";
 
 export const createStudent = asyncHandler(async (req, res, next) => {
-  const { name, email, password, department } = req.body;
+  const { name, email, password, department, level, supervisor } = req.body;
   if (!name || !email || !password || !department) {
     return next(new ErrorHandler("Please provide all required fields", 400));
+  }
+  if (level && !["Undergraduate", "Postgraduate"].includes(level)) {
+    return next(new ErrorHandler("Invalid level", 400));
   }
   const user = await userServices.createUser({
     name,
@@ -18,7 +21,48 @@ export const createStudent = asyncHandler(async (req, res, next) => {
     password,
     department,
     role: "Student",
+    level: level || "Postgraduate",
   });
+
+  if (user.level === "Undergraduate" && supervisor) {
+    const sup = await User.findById(supervisor);
+    if (!sup || sup.role !== "Lecturer") {
+      return next(new ErrorHandler("Invalid supervisor selected", 400));
+    }
+    if (!sup.hasCapacity()) {
+      return next(new ErrorHandler("Supervisor is at max capacity", 400));
+    }
+
+    // Stub project — pre-approved since it's not a proposal
+    const project = await projectService.createProject({
+      student: user._id,
+      title: "Pending Topic",
+      description: "Undergraduate project (supervisor assigned).",
+      status: "approved",
+      supervisor: sup._id,
+    });
+
+    user.supervisor = sup._id;
+    user.project = project._id;
+    sup.assignedStudents.push(user._id);
+    await Promise.all([user.save(), sup.save()]);
+
+    await notificationService.notifyUser(
+      sup._id,
+      `${user.name} has been assigned to you as an undergraduate student.`,
+      "general",
+      "/lecturer/assigned-students",
+      "low",
+    );
+    await notificationService.notifyUser(
+      user._id,
+      `Your supervisor ${sup.name} has been assigned to you.`,
+      "general",
+      "/student",
+      "low",
+    );
+  }
+
   res.status(201).json({
     success: true,
     message: "Student created successfully",
@@ -189,60 +233,57 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
 });
 export const assignSupervisor = asyncHandler(async (req, res, next) => {
   const { studentId, supervisorId } = req.body;
-
   if (!studentId || !supervisorId) {
     return next(
       new ErrorHandler("Student ID and Supervisor ID are required", 400),
     );
   }
 
-  const project = await Project.findOne({ student: studentId });
+  const student = await User.findById(studentId);
+  if (!student) return next(new ErrorHandler("Student not found", 404));
 
-  if (!project) {
-    return next(new ErrorHandler("Project not found", 404));
-  }
+  const project = await Project.findOne({ student: studentId });
+  if (!project) return next(new ErrorHandler("Project not found", 404));
 
   if (project.supervisor !== null) {
     return next(new ErrorHandler("Supervisor already assigned", 400));
   }
 
-  if (project.status !== "approved") {
-    return next(new ErrorHandler("Project not approved yet", 404));
-  } else if (project.status === "pending" || project.status === "rejected") {
-    return next(
-      new ErrorHandler("Project is in pending state or rejected", 400),
-    );
+  // UG bypasses "approved" requirement
+  const isUG = student.level === "Undergraduate";
+  if (!isUG && project.status !== "approved") {
+    return next(new ErrorHandler("Project not approved yet", 400));
   }
 
-  const { student, supervisor } = await userServices.assignSupervisorDirectly(
-    studentId,
-    supervisorId,
-  );
+  const { student: s, supervisor } =
+    await userServices.assignSupervisorDirectly(studentId, supervisorId);
 
-  project.supervisor = supervisor;
+  project.supervisor = supervisor._id;
+  if (isUG && project.status === "pending") project.status = "approved"; // auto-approve UG
   await project.save();
 
   await notificationService.notifyUser(
     studentId,
     `You have been assigned a supervisor ${supervisor.name}`,
     "approval",
-    "/students/status",
+    "/student",
     "low",
   );
-
   await notificationService.notifyUser(
     supervisorId,
-    `The student ${student.name} has been officially assigned to you for final year project supervision.`,
+    `The student ${s.name} has been assigned to you.`,
     "general",
-    "/lecturers/status",
+    "/lecturer/assigned-students",
     "low",
   );
 
-  res.status(200).json({
-    success: true,
-    message: "Supervisor assigned successfully",
-    data: { student, supervisor },
-  });
+  res
+    .status(200)
+    .json({
+      success: true,
+      message: "Supervisor assigned successfully",
+      data: { student: s, supervisor },
+    });
 });
 
 export const getProject = asyncHandler(async (req, res, next) => {
@@ -295,11 +336,11 @@ export const updateProjectStatus = async (req, res, next) => {
     );
   }
 
-  const updatedProject = await projectService.updateProject(id, updatedData)
+  const updatedProject = await projectService.updateProject(id, updatedData);
 
   return res.status(200).json({
     success: true,
     message: "Project status updated sucessfully",
-    data: { project: updatedProject }
-  })
+    data: { project: updatedProject },
+  });
 };

@@ -27,6 +27,14 @@ export const getStudentProject = asyncHandler(async (req, res, next) => {
 });
 
 export const submitProposal = asyncHandler(async (req, res, next) => {
+  if (req.user.level === "Undergraduate") {
+    return next(
+      new ErrorHandler(
+        "Undergraduate students are already assigned supervisors and don't need to submit a proposal.",
+        403,
+      ),
+    );
+  }
   const { title, description } = req.body;
   const studentId = req.user._id;
 
@@ -90,6 +98,11 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
 });
 
 export const getAvailableSupervisor = asyncHandler(async (req, res, next) => {
+  if (req.user.level === "Undergraduate") {
+    return next(
+      new ErrorHandler("Not available for undergraduate students", 403),
+    );
+  }
   const supervisors = await User.find({ role: "Lecturer" })
     .select("name email department experties maxStudents assignedStudents")
     .lean();
@@ -123,6 +136,14 @@ export const getSupervisor = asyncHandler(async (req, res, next) => {
 });
 
 export const reqSupervisor = asyncHandler(async (req, res, next) => {
+  if (req.user.level === "Undergraduate") {
+    return next(
+      new ErrorHandler(
+        "Undergraduate students already have a supervisor assigned.",
+        403,
+      ),
+    );
+  }
   const { teacherId, message } = req.body;
 
   const studentId = req.user._id;
@@ -267,13 +288,16 @@ export const deleteFeedback = asyncHandler(async (req, res, next) => {
 
   if (!project || project.student._id.toString() !== studentId.toString()) {
     return next(
-      new ErrorHandler("Not authorized to delete feedback from this project", 403)
+      new ErrorHandler(
+        "Not authorized to delete feedback from this project",
+        403,
+      ),
     );
   }
 
   // Find the feedback index
   const feedbackIndex = project.feedback.findIndex(
-    (f) => f._id.toString() === feedbackId
+    (f) => f._id.toString() === feedbackId,
   );
 
   if (feedbackIndex === -1) {

@@ -45,9 +45,10 @@ const AssignSupervisor = () => {
         projectId: p._id,
         title: p.title,
         status: p.status,
+        isUG: p.student?.level === "Undergraduate",
         supervisor: p.supervisor?.name || null,
         supervisorId: p.supervisor?._id || null,
-        studentId: p.student?._id || "Unknown",
+        studentId: p.student?._id,
         studentName: p.student?.name || "-",
         studentEmail: p.student?.email || "-",
         deadline: p.deadline
@@ -57,6 +58,7 @@ const AssignSupervisor = () => {
           ? new Date(p.updatedAt).toLocaleString()
           : "-",
         isApproved: p.status === "approved",
+        canAssign: p.status === "approved" || p.student?.level === "Undergraduate",
       }));
   }, [projects]);
 
@@ -309,7 +311,7 @@ const AssignSupervisor = () => {
                         pendingFor === row.projectId ||
                         !!row.supervisor ||
                         row.status === "rejected" ||
-                        !row.isApproved ||
+                        !row.canAssign ||
                         !selectedSupervisor[row.projectId]
                       }
                     >
@@ -319,7 +321,7 @@ const AssignSupervisor = () => {
                         ? "Assigned"
                         : row.status === "rejected"
                         ? "Rejected"
-                        : !row.isApproved
+                        : !row.canAssign
                         ? "Not Approved"
                         : "Assign"}
                     </button>
